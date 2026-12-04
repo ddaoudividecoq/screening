@@ -688,7 +688,7 @@ tr.month td{color:var(--accent);font-weight:600}
 
   <footer class="legal">
     <strong>Objet du screening.</strong> Repérer en amont les signaux qui, par leur gravité, leur actualité, leur capacité de mobilisation ou leur proximité avec le groupe et ses parties prenantes, nécessitent une anticipation de notre part — et non recenser toutes les controverses associées aux artistes programmés.<br>
-    <strong>Portée.</strong> Document de travail interne, non contradictoire. À ne pas diffuser hors du groupe sans l'accord de la direction. Un signal n'est ni un fait établi ni un jugement sur l'artiste : il déclenche une vérification et une décision humaine.<br>
+    <strong>Portée.</strong> Document de travail interne, non contradictoire. À ne pas diffuser hors du groupe sans l'accord de la direction. Un signal n'est ni un fait établi ni un jugement sur l'artiste : il déclenche une vérification et une décision humaine. Toute personne mise en cause est présumée innocente.<br>
     <strong>Mise à jour.</strong> Les niveaux sont des appréciations à la date du screening indiquée sur chaque ligne. Toute ligne dont le screening est ancien doit être re-vérifiée avant l'événement.
   </footer>
 </div>
@@ -1315,7 +1315,7 @@ tr.month td{color:var(--accent);font-weight:600}
         .replace(/•/g,String.fromCharCode(0x95));
     }
     var COL={anticipation:[.84,.29,.24],vigilance:[.88,.54,.18],connaitre:[.89,.77,.25],ras:[.72,.76,.8],a_screener:[.86,.88,.91]};
-    var INK=[.1,.13,.18],GREY=[.4,.44,.5],BLUE=[.1,.3,.7],ACC=[.16,.25,.43];
+    var INK=[.1,.13,.18],GREY=[.4,.44,.5],BLUE=[.1,.3,.7],ACC=({"adidas arena":[.78,.06,.18],"Bataclan":[.42,.12,.76]})[venueName]||[0,0,.89];
     var pages=[], pg=null, y=0;
     function newPage(){ pg={ops:[],links:[]}; pages.push(pg); y=M; }
     function ensure(h){ if(y+h>H-M-FOOT) newPage(); }
@@ -1363,6 +1363,18 @@ tr.month td{color:var(--accent);font-weight:600}
       text(fdate(r.dateEvent)+(d===null?"":(past?"  (événement passé)":(d===0?"  (aujourd'hui)":"  (dans "+d+" jours)"))),M+lw+9,y+11,9,false,GREY);
       y+=20;
       var meta=[[r.genre,r.nationalite].filter(Boolean).join(" / "),r.mobilisation?"Mobilisation : "+r.mobilisation:"",r.statut?"Statut : "+r.statut:"",r.pilote?"Pilote : "+r.pilote:"","Dernier screening : "+fdate(r.dateScreening)].filter(Boolean).join("   ·   ");
+      var rp=window.PEC_REPROCHES.liste(r);
+      if(rp.length){
+        label("CE QUI EST REPROCHÉ");
+        rp.forEach(function(x){
+          ensure(40); para(window.PEC_REPROCHES.entete(x),8.5,true,GREY,M,CW,12,false); para(x.texte,9.5,false,INK,M,CW,13.7,false);
+          if(/^https?:/.test(x.source||"")) wrap(x.source,7.5,false,CW-10).forEach(function(l){
+            ensure(10.4); text(l,M+10,y+7.5,7.5,false,BLUE);
+            pg.links.push({x1:M+10,x2:M+10+tw(clean(l),7.5,false),top:y,bottom:y+9,url:x.source}); y+=10;
+          });
+          y+=4;
+        });
+      }
       label("NATURE DU SIGNAL");
       var sig=String(r.signal||"").split("\n");
       if(!r.signal){ para("Aucun signal retenu à la date du screening.",9.5,false,INK,M,CW,13.7,false); }

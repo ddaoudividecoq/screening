@@ -49,7 +49,6 @@ details.ev summary::-webkit-details-marker{display:none}
 .rsx .k,.rsx .u{font-size:11.5px;color:var(--ink-3);line-height:1.35}
 .rsx b{font-size:20px;letter-spacing:-.02em;color:var(--accent)}
 .rsnote{margin:6px 0 0;font-size:11.5px;color:var(--ink-3)}
-#impression{display:none}
 .rep{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rep li{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--card);break-inside:avoid}
 .rep-t{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px}
@@ -60,15 +59,6 @@ details.ev summary::-webkit-details-marker{display:none}
 .rep a{white-space:nowrap}
 
 @media (max-width:560px){details.ev summary{grid-template-columns:54px minmax(0,1fr)}.nv{grid-column:2}}
-@media print{
-  :root{--bg:#fff;--card:#fff;--ink:#000;--ink-2:#222;--ink-3:#555;--line:#ccc;--accent:#1f335a;--a:#a3271d;--v:#8f5208;--c:#6d5600}
-  .wrap{display:none}
-  #impression{display:block;padding:0}
-  #impression article{border-top:1px solid var(--line);padding:9px 0}
-  #impression article h3{margin:0;font-size:14px}
-  #impression .corps{border:0;padding:4px 0}
-  @page{size:A4;margin:14mm}
-}
 /* Habillage aux couleurs de parisentertainmentcompany.com (relevé le 04/12/2026) :
    bleu #0000E3, lavande #C2C2F9, fond #F9F9FE, encre #0C0D0E, police Switzer en graisse fine, angles arrondis.
    Les couleurs de niveau (anticipation, vigilance…) ne changent pas. Chargé après les styles des pages. */
@@ -171,13 +161,13 @@ tr.month td{color:var(--accent);font-weight:600}
     <input type="search" id="q" placeholder="Chercher un artiste ou un événement" aria-label="Chercher">
     <label><input type="checkbox" id="signales"> Seulement les signaux</label>
     <label><input type="checkbox" id="passes"> Événements passés</label>
-    <button type="button" class="btn primary" id="pdf">PDF de la liste</button>
+    <button type="button" class="btn primary" id="pdf">Télécharger la liste (PDF)</button>
   </div>
   <p class="regle">Un signal n'est ni un fait établi ni un jugement sur l'artiste. Toute personne mise en cause est présumée innocente. Document interne.</p>
   <main id="liste"><p class="vide">Chargement…</p></main>
 </div>
-<div id="impression"></div>
 <script src="reproches.js"></script>
+<script src="pdf.js"></script>
 <script>
 (function(){
   "use strict";
@@ -241,33 +231,39 @@ tr.month td{color:var(--accent);font-weight:600}
         +'<span class="jour">'+fmt(r.dateEvent,{day:"numeric",month:"short"})+'<small>'+fmt(r.dateEvent,{weekday:"short"})+'</small></span>'
         +'<span><span class="nom">'+esc(r.artiste)+'</span><span class="motif">'+esc(motif(r))+'</span></span>'
         +'<span class="nv '+esc(r.niveau)+'">'+(NIV[r.niveau]||"")+'</span></summary>'
-        +'<div class="corps">'+corps(r)+'<div class="pied"><span>'+pied(r)+'</span><button type="button" data-pdf="'+esc(r.id)+'">PDF de cette fiche</button></div></div></details>';
+        +'<div class="corps">'+corps(r)+'<div class="pied"><span>'+pied(r)+'</span><button type="button" data-pdf="'+esc(r.id)+'">Télécharger le PDF</button></div></div></details>';
     });
     $("liste").innerHTML = h || '<p class="vide">'+(charge?"Aucun événement à afficher.":"Chargement…")+'</p>';
   }
   function slug(s){ return String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50); }
-  /* PDF : mise en page d'impression du navigateur (« Enregistrer au format PDF ») ; le titre donne le nom du fichier. */
-  function imprimer(list, detail, suffixe){
-    var s=nomSalle(), j=aujourdhui();
-    $("impression").innerHTML='<h1>'+s[1]+' — screening programmation</h1><p class="regle">Édité le '+fmt(j,{day:"numeric",month:"long",year:"numeric"})
-      +'. Un signal n\'est ni un fait établi ni un jugement sur l\'artiste. Toute personne mise en cause est présumée innocente. Document interne.</p>'
-      + list.map(function(r){
-        var det = detail || r.niveau==="anticipation" || r.niveau==="vigilance";
-        return '<article><h3>'+fmt(r.dateEvent,{day:"numeric",month:"long",year:"numeric"})+' — '+esc(r.artiste)+' <span class="nv '+esc(r.niveau)+'">'+(NIV[r.niveau]||"")+'</span></h3>'
-          +'<div class="motif">'+esc(motif(r))+'</div>'+(det?'<div class="corps">'+corps(r)+'</div>':'')+'</article>';
-      }).join("");
-    var titre=document.title;
-    document.title="Screening-programmation_"+s[2]+"_"+suffixe+"_"+j;
-    window.print();
-    setTimeout(function(){ document.title=titre; },500);
+  /* PDF : vrai fichier téléchargé (générateur partagé avec le tableau de bord, pdf.js). */
+  function fichePdf(r, detail){
+    var x=Object.assign({}, r, {rsLiens:"", rsPositions:"", rsAnalyse:"", rs:""});
+    if(r.niveau==="a_screener") x.signal="Pas encore screené";
+    if(!detail){ x.signal=motif(r); x.reproches=[]; x.sources=""; x.rsStats=""; return x; }
+    var l=String(r.rsStats||"").split("\n").filter(function(v){return v.split("|").length>=3;}), choix=l.slice(0,1);
+    [/^Pic/i,/risque/i,/^Port/i].forEach(function(re){ var v=l.filter(function(y){return re.test(y.split("|")[0]);})[0]; if(v && choix.indexOf(v)<0) choix.push(v); });
+    x.rsStats=choix.join("\n");
+    if(choix.length) x.rs="Chiffres Talkwalker : minimums observés. Un volume ne dit pas à lui seul s'il y a un risque.";
+    return x;
+  }
+  function telecharger(list, detail, suffixe){
+    var s=nomSalle(), nom="Screening-programmation_"+s[2]+"_"+suffixe+"_"+aujourdhui()+".pdf";
+    try{
+      var blob=window.PEC_PDF(list.map(function(r){ return fichePdf(r, detail || r.niveau==="anticipation" || r.niveau==="vigilance"); }),
+        s[1], detail ? "Fiche : "+list[0].artiste : "Liste affichée ("+list.length+" événement"+(list.length>1?"s":"")+")");
+      var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=nom;
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },800);
+    }catch(e){ window.alert("Génération du PDF impossible."); }
   }
   document.addEventListener("click",function(ev){
     var s=ev.target.closest("[data-s]"); if(s){ salle=s.dataset.s; location.hash=salle; dessiner(); return; }
     var p=ev.target.closest("[data-pdf]");
-    if(p){ var r=rows.filter(function(x){return x.id===p.dataset.pdf;})[0]; if(r) imprimer([r],true,slug(r.artiste)); }
+    if(p){ var r=rows.filter(function(x){return x.id===p.dataset.pdf;})[0]; if(r) telecharger([r],true,slug(r.artiste)); }
   });
   ["q","signales","passes"].forEach(function(i){ $(i).addEventListener("input",dessiner); });
-  $("pdf").addEventListener("click",function(){ var l=visibles(); if(l.length) imprimer(l,false,"liste"); });
+  $("pdf").addEventListener("click",function(){ var l=visibles(); if(l.length) telecharger(l,false,"liste"); });
   window.addEventListener("hashchange",function(){ var h=location.hash.slice(1); if(SALLES.some(function(s){return s[0]===h;})){ salle=h; dessiner(); } });
   window.PEC.pret.then(function(moi){ if(moi.role) $("lienEquipe").hidden=false; });
   window.claude.use("db").then(function(db){

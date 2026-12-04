@@ -21,5 +21,6 @@ window.PEC_REPROCHES = (function(){
         + '<p>'+esc(x.texte)+(url?' <a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">source ↗</a>':'')+'</p></li>';
     }).join("") + '</ul>';
   }
-  return {liste:liste, html:html};
+  function entete(x){ return [STATUTS[x.statut]||x.statut||"À préciser", TYPES[x.type]||x.type, quand(x.date)].filter(Boolean).join("  ·  "); }
+  return {liste:liste, html:html, entete:entete};
 })();
