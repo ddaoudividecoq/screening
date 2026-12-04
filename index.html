@@ -144,6 +144,16 @@ tr.month td{color:var(--accent);font-weight:600}
   :root,:root:not([data-theme="light"]){--accent:#0000e3;--bg:#fff;--card:#fff;--ink:#000;--ink-2:#222;--ink-3:#555;--line:#ccc;--accent-soft:#ececfd;--lav:#c2c2f9}
 }
 
+/* ---- couleur par salle (Accor Arena garde le bleu du groupe ; le nom du groupe reste bleu) ---- */
+.marque{color:#0000e3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .marque{color:#a9a9ff}}
+:root[data-salle="adidas-arena"]{--accent:#c8102e;--accent-soft:#fdecef;--lav:#f4bcc5}
+@media (prefers-color-scheme:dark){:root[data-salle="adidas-arena"]:not([data-theme="light"]){--accent:#ff8d9c;--accent-soft:#401821;--lav:#7a2f3d}}
+@media print{:root[data-salle="adidas-arena"]:not([data-theme="print"]){--accent:#c8102e;--accent-soft:#fdecef;--lav:#f4bcc5}}
+:root[data-salle="bataclan"]{--accent:#6a1fc2;--accent-soft:#f2ebfc;--lav:#d6c2f3}
+@media (prefers-color-scheme:dark){:root[data-salle="bataclan"]:not([data-theme="light"]){--accent:#c4a0ff;--accent-soft:#2d1b4d;--lav:#533585}}
+@media print{:root[data-salle="bataclan"]:not([data-theme="print"]){--accent:#6a1fc2;--accent-soft:#f2ebfc;--lav:#d6c2f3}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -221,6 +231,7 @@ tr.month td{color:var(--accent);font-weight:600}
   function dessiner(){
     $("salles").innerHTML=SALLES.map(function(s){return '<button type="button" data-s="'+s[0]+'" aria-selected="'+(s[0]===salle)+'">'+s[1]+'</button>';}).join("");
     $("titreSalle").textContent=nomSalle()[1];
+    document.documentElement.dataset.salle=salle;
     var ouverts={}; Array.prototype.forEach.call(document.querySelectorAll("details[open]"),function(e){ouverts[e.dataset.id]=1;});
     var l=visibles(), h="", mois="";
     l.forEach(function(r){

@@ -604,6 +604,16 @@ tr.month td{color:var(--accent);font-weight:600}
 @media print{
   :root,:root:not([data-theme="light"]){--accent:#0000e3;--bg:#fff;--card:#fff;--ink:#000;--ink-2:#222;--ink-3:#555;--line:#ccc;--accent-soft:#ececfd;--lav:#c2c2f9}
 }
+
+/* ---- couleur par salle (Accor Arena garde le bleu du groupe ; le nom du groupe reste bleu) ---- */
+.marque{color:#0000e3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .marque{color:#a9a9ff}}
+:root[data-salle="adidas-arena"]{--accent:#c8102e;--accent-soft:#fdecef;--lav:#f4bcc5}
+@media (prefers-color-scheme:dark){:root[data-salle="adidas-arena"]:not([data-theme="light"]){--accent:#ff8d9c;--accent-soft:#401821;--lav:#7a2f3d}}
+@media print{:root[data-salle="adidas-arena"]:not([data-theme="print"]){--accent:#c8102e;--accent-soft:#fdecef;--lav:#f4bcc5}}
+:root[data-salle="bataclan"]{--accent:#6a1fc2;--accent-soft:#f2ebfc;--lav:#d6c2f3}
+@media (prefers-color-scheme:dark){:root[data-salle="bataclan"]:not([data-theme="light"]){--accent:#c4a0ff;--accent-soft:#2d1b4d;--lav:#533585}}
+@media print{:root[data-salle="bataclan"]:not([data-theme="print"]){--accent:#6a1fc2;--accent-soft:#f2ebfc;--lav:#d6c2f3}}
 </style>
 <div class="shell">
 
@@ -1766,7 +1776,7 @@ tr.month td{color:var(--accent);font-weight:600}
   function paintHeader(){
     var v=venueObj(), st=document.documentElement.style;
     st.setProperty("--accent-l",v.accent); st.setProperty("--accent-soft-l",v.soft);
-    $("venueName").textContent=v.name; $("venueMeta").textContent=v.sub;
+    $("venueName").textContent=v.name; document.documentElement.dataset.salle=v.key; $("venueMeta").textContent=v.sub;
   }
   function applyVenue(){
     paintHeader(); filterLvl=""; editingId=null; closeDrawer(); closeModal();
