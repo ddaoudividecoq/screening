@@ -42,6 +42,11 @@ details.ev summary::-webkit-details-marker{display:none}
 .gate-card{width:min(380px,100%);display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
 .gate-card input{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
 .gate-msg{font-size:13px;min-height:1.5em}.gate-msg.err{color:var(--a)}
+.rsx{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.rsx div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);display:flex;flex-direction:column;break-inside:avoid}
+.rsx .k,.rsx .u{font-size:11.5px;color:var(--ink-3);line-height:1.35}
+.rsx b{font-size:20px;letter-spacing:-.02em;color:var(--accent)}
+.rsnote{margin:6px 0 0;font-size:11.5px;color:var(--ink-3)}
 #impression{display:none}
 .rep{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rep li{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--card);break-inside:avoid}
@@ -110,12 +115,25 @@ details.ev summary::-webkit-details-marker{display:none}
     if(r.niveau==="a_screener") return "Pas encore screené";
     return String(r.signal||"").split("\n")[0] || "Aucun signal retenu à la date du screening";
   }
+  /* encart réseaux : quelques chiffres Talkwalker seulement (volume, pic, mots de risque, portée) ; la tonalité automatique n'est pas montrée */
+  function reseaux(r){
+    var l=String(r.rsStats||"").split("\n").map(function(x){var p=x.split("|");return p.length>=3?{k:p[0].trim(),n:p[1].trim(),u:p.slice(2).join("|").trim()}:null;}).filter(Boolean);
+    if(!l.length) return "";
+    var choix=[l[0]];
+    [/^Pic/i,/risque/i,/^Port/i].forEach(function(re){ var x=l.filter(function(y){return re.test(y.k);})[0]; if(x && choix.indexOf(x)<0) choix.push(x); });
+    function nombre(n){ return /^\d{4,}$/.test(n) ? Number(n).toLocaleString("fr-FR") : n; }
+    var quand=r.reseauxTraiteLe ? String(r.reseauxTraiteLe).slice(0,10) : r.dateScreening;
+    return '<h3>Sur les réseaux (Talkwalker)</h3><div class="rsx">'+choix.map(function(x){
+        return '<div><span class="k">'+esc(x.k.replace(/^Talkwalker\s*/,"Publications, "))+'</span><b>'+esc(nombre(x.n))+'</b><span class="u">'+esc(x.u)+'</span></div>';
+      }).join("")+'</div><p class="rsnote">Relevé du '+fmt(quand,{day:"numeric",month:"long",year:"numeric"})+'. Minimums observés : un volume ne dit pas à lui seul s\'il y a un risque.</p>';
+  }
   function corps(r){
     var pts=String(r.signal||"").split("\n").slice(1).map(function(l){return l.replace(/^\s*[•\-*]\s*/,"").trim();}).filter(Boolean);
     var src=(Array.isArray(r.sources)?r.sources:String(r.sources||"").split("\n")).map(function(u){return u.trim();}).filter(function(u){return /^https?:\/\//.test(u);});
     var rep=window.PEC_REPROCHES.html(r), h="";
     if(rep) h+='<h3>Ce qui est reproché</h3>'+rep;
     if(pts.length) h+='<h3>'+(rep?"Contexte":"Ce qu'il faut savoir")+'</h3><ul class="pts">'+pts.map(function(l){return '<li>'+esc(l)+'</li>';}).join("")+'</ul>';
+    h+=reseaux(r);
     if(src.length) h+='<h3>Sources</h3><div class="src">'+src.map(function(u){return '<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(u)+'</a>';}).join("")+'</div>';
     if(!h) h='<p>'+esc(motif(r))+'.</p>';
     return h;
