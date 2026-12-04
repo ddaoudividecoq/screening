@@ -1,0 +1,1 @@
+window.PEC_CFG = {"url": "https://gyitqxxjatjwvjzezdnu.supabase.co", "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd5aXRxeHhqYXRqd3ZqemV6ZG51Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0OTMxMDAsImV4cCI6MjEwMzA2OTEwMH0.SOVkBKAH67hVPoQBveN5pKjns3YGoYz42KoYA2s10iI"};

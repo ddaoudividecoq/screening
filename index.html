@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Screening programmation PEC</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#161b26;--ink-2:#434b5a;--ink-3:#6a7282;--line:#dde1e8;--accent:#27406e;--a:#b93227;--v:#b86a10;--c:#8a6d00}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b1f28;--ink:#eef0f5;--ink-2:#c3c9d5;--ink-3:#9099a9;--line:#2f3542;--accent:#9db4e8;--a:#ff8a7e;--v:#f2ac55;--c:#e0c24e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:18px 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;justify-content:space-between}
+h1{margin:0;font-size:21px;letter-spacing:-.01em}
+.compte{font-size:12px;color:var(--ink-3)}
+nav{display:flex;gap:6px;margin:14px 0 10px;flex-wrap:wrap}
+button,.btn{font:inherit;font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:8px 12px;cursor:pointer;text-decoration:none}
+nav button[aria-selected="true"],.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.outils{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.outils input[type=search]{flex:1 1 200px;font:inherit;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+.outils label{font-size:13px;color:var(--ink-2)}
+.regle{font-size:12px;color:var(--ink-3);margin:6px 0 4px}
+h2{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:20px 0 8px;border-left:4px solid var(--accent);padding-left:8px}
+details.ev{background:var(--card);border:1px solid var(--line);border-radius:11px;margin-bottom:7px}
+details.ev summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:4px 12px;padding:11px 13px;align-items:start}
+details.ev summary::-webkit-details-marker{display:none}
+.jour{font-weight:700;font-size:13px}
+.jour small{display:block;font-weight:400;color:var(--ink-3);font-size:11.5px}
+.nom{font-weight:650;font-size:15px}
+.motif{display:block;font-size:13px;color:var(--ink-2)}
+.nv{font-size:12px;font-weight:700;white-space:nowrap}
+.nv.anticipation{color:var(--a)}.nv.vigilance{color:var(--v)}.nv.connaitre{color:var(--c)}.nv.ras,.nv.a_screener{color:var(--ink-3);font-weight:500}
+.corps{border-top:1px solid var(--line);padding:11px 13px 13px}
+.corps h3{margin:12px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+.corps h3:first-child{margin-top:0}
+.corps ul.pts{margin:0;padding-left:18px;color:var(--ink-2)}
+.corps .src a{display:block;color:var(--accent);word-break:break-all;font-size:12.5px}
+.pied{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:var(--ink-3)}
+.vide{padding:30px 0;color:var(--ink-3);text-align:center}
+.gate{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:16px;z-index:100}
+.gate-card{width:min(380px,100%);display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.gate-card input{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.gate-msg{font-size:13px;min-height:1.5em}.gate-msg.err{color:var(--a)}
+#impression{display:none}
+.rep{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rep li{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--card);break-inside:avoid}
+.rep-t{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px}
+.rep-s{font-size:11px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;border:1px solid currentColor;border-radius:6px;padding:2px 6px}
+.rep-s.s-condamnation,.rep-s.s-mise_en_examen{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.rep-y{font-size:12px;color:var(--ink-3)}
+.rep p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.rep a{white-space:nowrap}
+
+@media (max-width:560px){details.ev summary{grid-template-columns:54px minmax(0,1fr)}.nv{grid-column:2}}
+@media print{
+  :root{--bg:#fff;--card:#fff;--ink:#000;--ink-2:#222;--ink-3:#555;--line:#ccc;--accent:#1f335a;--a:#a3271d;--v:#8f5208;--c:#6d5600}
+  .wrap{display:none}
+  #impression{display:block;padding:0}
+  #impression article{border-top:1px solid var(--line);padding:9px 0}
+  #impression article h3{margin:0;font-size:14px}
+  #impression .corps{border:0;padding:4px 0}
+  @page{size:A4;margin:14mm}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="commun.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Screening programmation</h1>
+    <div class="compte" id="compte" hidden><span id="compteNom"></span> · <a href="equipe.html" id="lienEquipe" hidden>Tableau de bord</a> <button type="button" id="compteSortir">Se déconnecter</button></div>
+  </header>
+  <nav id="salles" aria-label="Salles"></nav>
+  <div class="outils">
+    <input type="search" id="q" placeholder="Chercher un artiste ou un événement" aria-label="Chercher">
+    <label><input type="checkbox" id="signales"> Seulement les signaux</label>
+    <label><input type="checkbox" id="passes"> Événements passés</label>
+    <button type="button" class="btn primary" id="pdf">PDF de la liste</button>
+  </div>
+  <p class="regle">Un signal n'est ni un fait établi ni un jugement sur l'artiste. Toute personne mise en cause est présumée innocente. Document interne.</p>
+  <main id="liste"><p class="vide">Chargement…</p></main>
+</div>
+<div id="impression"></div>
+<script src="reproches.js"></script>
+<script>
+(function(){
+  "use strict";
+  var SALLES = [["accor-arena","Accor Arena","Accor-Arena"],["adidas-arena","adidas arena","adidas-arena"],["bataclan","Bataclan","Bataclan"]];
+  var NIV = {anticipation:"▲ Anticipation",vigilance:"◆ Vigilance",connaitre:"● À connaître",ras:"○ RAS",a_screener:"◌ À screener"};
+  var salle = (location.hash||"").slice(1), rows = [], charge = false;
+  if(!SALLES.some(function(s){return s[0]===salle;})) salle = SALLES[0][0];
+  function $(i){ return document.getElementById(i); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function aujourdhui(){ return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Paris"}).format(new Date()); }
+  function d(s){ return s ? new Date(s+"T12:00:00") : null; }
+  function fmt(s,o){ var x=d(s); return x ? x.toLocaleDateString("fr-FR",o) : "—"; }
+  function visibles(){
+    var q=$("q").value.trim().toLowerCase(), j=aujourdhui(), p=$("passes").checked, s=$("signales").checked;
+    return rows.filter(function(r){
+      if(r.salle!==salle || !r.artiste) return false;
+      if(!p && r.dateEvent && r.dateEvent<j) return false;
+      if(s && ["anticipation","vigilance","connaitre"].indexOf(r.niveau)<0) return false;
+      return !q || r.artiste.toLowerCase().indexOf(q)>=0;
+    }).sort(function(a,b){ return (a.dateEvent||"9999")<(b.dateEvent||"9999")?-1:1; });
+  }
+  function motif(r){
+    if(r.niveau==="a_screener") return "Pas encore screené";
+    return String(r.signal||"").split("\n")[0] || "Aucun signal retenu à la date du screening";
+  }
+  function corps(r){
+    var pts=String(r.signal||"").split("\n").slice(1).map(function(l){return l.replace(/^\s*[•\-*]\s*/,"").trim();}).filter(Boolean);
+    var src=(Array.isArray(r.sources)?r.sources:String(r.sources||"").split("\n")).map(function(u){return u.trim();}).filter(function(u){return /^https?:\/\//.test(u);});
+    var rep=window.PEC_REPROCHES.html(r), h="";
+    if(rep) h+='<h3>Ce qui est reproché</h3>'+rep;
+    if(pts.length) h+='<h3>'+(rep?"Contexte":"Ce qu'il faut savoir")+'</h3><ul class="pts">'+pts.map(function(l){return '<li>'+esc(l)+'</li>';}).join("")+'</ul>';
+    if(src.length) h+='<h3>Sources</h3><div class="src">'+src.map(function(u){return '<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(u)+'</a>';}).join("")+'</div>';
+    if(!h) h='<p>'+esc(motif(r))+'.</p>';
+    return h;
+  }
+  function pied(r){ return r.niveau==="a_screener" ? "" : "Dernier screening : "+fmt(r.dateScreening,{day:"numeric",month:"long",year:"numeric"}); }
+  function nomSalle(){ return SALLES.filter(function(s){return s[0]===salle;})[0]; }
+  function dessiner(){
+    $("salles").innerHTML=SALLES.map(function(s){return '<button type="button" data-s="'+s[0]+'" aria-selected="'+(s[0]===salle)+'">'+s[1]+'</button>';}).join("");
+    var ouverts={}; Array.prototype.forEach.call(document.querySelectorAll("details[open]"),function(e){ouverts[e.dataset.id]=1;});
+    var l=visibles(), h="", mois="";
+    l.forEach(function(r){
+      var m=r.dateEvent?fmt(r.dateEvent,{month:"long",year:"numeric"}):"Date à renseigner";
+      if(m!==mois){ mois=m; h+='<h2>'+esc(m)+'</h2>'; }
+      h+='<details class="ev" data-id="'+esc(r.id)+'"'+(ouverts[r.id]?" open":"")+'><summary>'
+        +'<span class="jour">'+fmt(r.dateEvent,{day:"numeric",month:"short"})+'<small>'+fmt(r.dateEvent,{weekday:"short"})+'</small></span>'
+        +'<span><span class="nom">'+esc(r.artiste)+'</span><span class="motif">'+esc(motif(r))+'</span></span>'
+        +'<span class="nv '+esc(r.niveau)+'">'+(NIV[r.niveau]||"")+'</span></summary>'
+        +'<div class="corps">'+corps(r)+'<div class="pied"><span>'+pied(r)+'</span><button type="button" data-pdf="'+esc(r.id)+'">PDF de cette fiche</button></div></div></details>';
+    });
+    $("liste").innerHTML = h || '<p class="vide">'+(charge?"Aucun événement à afficher.":"Chargement…")+'</p>';
+  }
+  function slug(s){ return String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50); }
+  /* PDF : mise en page d'impression du navigateur (« Enregistrer au format PDF ») ; le titre donne le nom du fichier. */
+  function imprimer(list, detail, suffixe){
+    var s=nomSalle(), j=aujourdhui();
+    $("impression").innerHTML='<h1>'+s[1]+' — screening programmation</h1><p class="regle">Édité le '+fmt(j,{day:"numeric",month:"long",year:"numeric"})
+      +'. Un signal n\'est ni un fait établi ni un jugement sur l\'artiste. Toute personne mise en cause est présumée innocente. Document interne.</p>'
+      + list.map(function(r){
+        var det = detail || r.niveau==="anticipation" || r.niveau==="vigilance";
+        return '<article><h3>'+fmt(r.dateEvent,{day:"numeric",month:"long",year:"numeric"})+' — '+esc(r.artiste)+' <span class="nv '+esc(r.niveau)+'">'+(NIV[r.niveau]||"")+'</span></h3>'
+          +'<div class="motif">'+esc(motif(r))+'</div>'+(det?'<div class="corps">'+corps(r)+'</div>':'')+'</article>';
+      }).join("");
+    var titre=document.title;
+    document.title="Screening-programmation_"+s[2]+"_"+suffixe+"_"+j;
+    window.print();
+    setTimeout(function(){ document.title=titre; },500);
+  }
+  document.addEventListener("click",function(ev){
+    var s=ev.target.closest("[data-s]"); if(s){ salle=s.dataset.s; location.hash=salle; dessiner(); return; }
+    var p=ev.target.closest("[data-pdf]");
+    if(p){ var r=rows.filter(function(x){return x.id===p.dataset.pdf;})[0]; if(r) imprimer([r],true,slug(r.artiste)); }
+  });
+  ["q","signales","passes"].forEach(function(i){ $(i).addEventListener("input",dessiner); });
+  $("pdf").addEventListener("click",function(){ var l=visibles(); if(l.length) imprimer(l,false,"liste"); });
+  window.addEventListener("hashchange",function(){ var h=location.hash.slice(1); if(SALLES.some(function(s){return s[0]===h;})){ salle=h; dessiner(); } });
+  window.PEC.pret.then(function(moi){ if(moi.role) $("lienEquipe").hidden=false; });
+  window.claude.use("db").then(function(db){
+    db.collection("artistes").onSnapshot(function(list){ rows=list; charge=true; dessiner(); },
+      function(){ $("liste").innerHTML='<p class="vide">Lecture impossible. Rechargez la page.</p>'; });
+  });
+  dessiner();
+})();
+</script>
+</body>
+</html>

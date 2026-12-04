@@ -1,0 +1,125 @@
+/* Connexion et base Supabase. Présente à la page la même interface que l'ancien artefact
+   (window.claude.use("db" | "user" | "downloads")), pour que le code d'affichage reste identique.
+   La clé « anon » est publique par nature : la protection vient des règles de la base (scr_*). */
+(function(){
+  "use strict";
+  var CFG = window.PEC_CFG, DOMAINE = "@groupe-pec.com";
+  var sb = window.PEC_SB || window.supabase.createClient(CFG.url, CFG.key);   // PEC_SB : base simulée pour les essais
+  var TABLES = {artistes:"scr_artistes", demandes:"scr_demandes", etat:"scr_etat"};
+  var moi = {email:"", role:null};
+  var pret, resoudre; pret = new Promise(function(r){ resoudre = r; });
+
+  function doc(row){ var d = Object.assign({}, row.data); d.id = row.id; return d; }
+  function ok(res){ if(res.error) throw res.error; return res.data; }
+
+  async function tout(table){
+    var out = [], from = 0;
+    for(;;){
+      var rows = ok(await sb.from(table).select("id,data").order("id").range(from, from+999));
+      out = out.concat(rows); if(rows.length < 1000) break; from += 1000;
+    }
+    return out.map(doc);
+  }
+
+  var db = {
+    collection: function(name){
+      var table = TABLES[name];
+      return { onSnapshot: function(cb, err){
+        var t = null;
+        function lire(){ tout(table).then(cb).catch(function(e){ if(err) err(e); }); }
+        function bientot(){ clearTimeout(t); t = setTimeout(lire, 400); }
+        lire();
+        var ch = sb.channel("scr-"+name).on("postgres_changes", {event:"*", schema:"public", table:table}, bientot).subscribe();
+        var iv = setInterval(lire, 5*60*1000);   // filet de sécurité si le temps réel décroche
+        return function(){ clearInterval(iv); sb.removeChannel(ch); };
+      }};
+    },
+    doc: function(path){
+      var p = path.split("/"), table = TABLES[p[0]], id = p[1];
+      return {
+        set: async function(data){ ok(await sb.from(table).upsert({id:id, data:data})); },
+        update: async function(data){ ok(await sb.rpc("scr_patch", {p_table:table, p_id:id, p_patch:data})); },
+        delete: async function(){
+          var r = ok(await sb.from(table).delete().eq("id", id).select("id"));
+          if(!r.length) throw new Error("Suppression refusée");
+        }
+      };
+    }
+  };
+
+  window.claude = { use: function(what){
+    return pret.then(function(){
+      if(what === "db") return db;
+      if(what === "user") return {canEdit: function(){ return Promise.resolve(!!moi.role); }};
+      return null;                                   // téléchargements : lien direct du navigateur
+    });
+  }};
+  window.PEC = {sb:sb, moi:moi, pret:pret};
+
+  /* ---------- écran de connexion ---------- */
+  function el(id){ return document.getElementById(id); }
+  function msg(t, cls){ var m = el("gateMsg"); m.textContent = t; m.className = "gate-msg " + (cls||""); }
+  function adresse(){
+    var e = el("gateEmail").value.trim().toLowerCase();
+    if(!e.endsWith(DOMAINE)){ msg("Saisissez votre adresse " + DOMAINE + ".", "err"); return null; }
+    return e;
+  }
+  var retour = location.href.split("#")[0];
+
+  function porte(){
+    var g = document.createElement("div"); g.className = "gate"; g.id = "gate";
+    g.innerHTML = '<form class="gate-card" id="gateForm"><h1>Screening programmation</h1>'
+      + '<p>Accès réservé aux adresses ' + DOMAINE + '. C\'est le même compte que pour le suivi des newsletters.</p>'
+      + '<label for="gateEmail">Adresse e-mail</label><input id="gateEmail" type="email" autocomplete="username" required>'
+      + '<label for="gatePass">Mot de passe</label><input id="gatePass" type="password" autocomplete="current-password">'
+      + '<button class="btn primary" type="submit">Se connecter</button>'
+      + '<button class="btn" type="button" id="gateLink">Recevoir un lien de connexion par e-mail</button>'
+      + '<button class="btn" type="button" id="gateNew">Première fois : créer mon compte</button>'
+      + '<div class="gate-msg" id="gateMsg" role="status"></div></form>';
+    document.body.appendChild(g);
+    el("gateForm").addEventListener("submit", async function(ev){
+      ev.preventDefault(); var e = adresse(); if(!e) return;
+      msg("Connexion…");
+      var r = await sb.auth.signInWithPassword({email:e, password:el("gatePass").value});
+      if(r.error) msg("E-mail ou mot de passe incorrect.", "err");
+    });
+    el("gateLink").addEventListener("click", async function(){
+      var e = adresse(); if(!e) return;
+      msg("Envoi du lien…");
+      var r = await sb.auth.signInWithOtp({email:e, options:{emailRedirectTo:retour}});
+      msg(r.error ? "Envoi impossible : " + r.error.message : "Lien envoyé : ouvrez votre boîte mail.", r.error ? "err" : "ok");
+    });
+    el("gateNew").addEventListener("click", async function(){
+      var e = adresse(); if(!e) return;
+      if(el("gatePass").value.length < 8){ msg("Choisissez un mot de passe d'au moins 8 caractères.", "err"); return; }
+      var r = await sb.auth.signUp({email:e, password:el("gatePass").value, options:{emailRedirectTo:retour}});
+      if(r.error) msg("Création impossible : " + r.error.message, "err");
+      else if(!r.data.session) msg("Compte créé : confirmez-le avec le lien reçu par e-mail.", "ok");
+    });
+  }
+
+  var entre = false;
+  async function entrer(session){
+    if(entre) return;
+    var email = session && session.user && (session.user.email||"").toLowerCase();
+    if(!email || !email.endsWith(DOMAINE)){ if(!el("gate")) porte(); return; }
+    entre = true; moi.email = email;
+    try{
+      var r = ok(await sb.from("scr_equipe").select("role").eq("email", email));
+      moi.role = r.length ? r[0].role : null;
+    }catch(e){ moi.role = null; }
+    if(el("gate")) el("gate").remove();
+    var barre = el("compte");
+    if(barre){
+      barre.hidden = false;
+      el("compteNom").textContent = email + (moi.role ? " · " + (moi.role === "gestionnaire" ? "gestionnaire" : "éditeur") : " · consultation");
+      el("compteSortir").addEventListener("click", async function(){ await sb.auth.signOut(); location.reload(); });
+    }
+    resoudre(moi);
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    sb.auth.getSession().then(function(r){ entrer(r.data.session); });
+    sb.auth.onAuthStateChange(function(_e, s){ if(s) setTimeout(function(){ entrer(s); }, 0); });
+  });
+})();
