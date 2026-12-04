@@ -146,8 +146,8 @@ tr.month td{color:var(--accent);font-weight:600}
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
-<script src="commun.js"></script>
+<script src="config.js?v=234a027a"></script>
+<script src="commun.js?v=c5fbc5ae"></script>
 </head>
 <body>
 <div class="wrap">
@@ -166,8 +166,8 @@ tr.month td{color:var(--accent);font-weight:600}
   <p class="regle">Un signal n'est ni un fait établi ni un jugement sur l'artiste. Toute personne mise en cause est présumée innocente. Document interne.</p>
   <main id="liste"><p class="vide">Chargement…</p></main>
 </div>
-<script src="reproches.js"></script>
-<script src="pdf.js"></script>
+<script src="reproches.js?v=886c4448"></script>
+<script src="pdf.js?v=0d0fe160"></script>
 <script>
 (function(){
   "use strict";
@@ -255,7 +255,7 @@ tr.month td{color:var(--accent);font-weight:600}
       var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=nom;
       document.body.appendChild(a); a.click();
       setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },800);
-    }catch(e){ window.alert("Génération du PDF impossible."); }
+    }catch(e){ console.error(e); window.alert("Génération du PDF impossible. Rechargez la page puis réessayez.\n("+(e&&e.message||e)+")"); }
   }
   document.addEventListener("click",function(ev){
     var s=ev.target.closest("[data-s]"); if(s){ salle=s.dataset.s; location.hash=salle; dessiner(); return; }
