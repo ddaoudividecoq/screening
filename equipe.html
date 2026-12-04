@@ -548,8 +548,10 @@ tr.month:first-child td{border-top:0}
 }
 body{font-family:Switzer,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg)}
 button,input,select,textarea{font-family:inherit}
-.marque{display:inline-block;font-weight:800;text-transform:uppercase;color:var(--accent);font-size:17px;line-height:.98;letter-spacing:-.01em}
-.marque small{display:block;font-size:9.5px;font-weight:700;letter-spacing:.02em}
+.marque{display:block;width:170px;height:auto;mix-blend-mode:multiply}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .marque{background:#fff;border-radius:12px;padding:6px;mix-blend-mode:normal}}
+.gate-card::before{content:"";height:84px;background:url(logo-pec.png) left center/contain no-repeat}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gate-card::before{background-color:#fff;background-position:center;border-radius:12px}}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* boutons en pastille */
@@ -605,9 +607,7 @@ tr.month td{color:var(--accent);font-weight:600}
   :root,:root:not([data-theme="light"]){--accent:#0000e3;--bg:#fff;--card:#fff;--ink:#000;--ink-2:#222;--ink-3:#555;--line:#ccc;--accent-soft:#ececfd;--lav:#c2c2f9}
 }
 
-/* ---- couleur par salle (Accor Arena garde le bleu du groupe ; le nom du groupe reste bleu) ---- */
-.marque{color:#0000e3}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .marque{color:#a9a9ff}}
+/* ---- couleur par salle (Accor Arena garde le bleu du groupe ; le logo du groupe garde ses couleurs) ---- */
 :root[data-salle="adidas-arena"]{--accent:#c8102e;--accent-soft:#fdecef;--lav:#f4bcc5}
 @media (prefers-color-scheme:dark){:root[data-salle="adidas-arena"]:not([data-theme="light"]){--accent:#ff8d9c;--accent-soft:#401821;--lav:#7a2f3d}}
 @media print{:root[data-salle="adidas-arena"]:not([data-theme="print"]){--accent:#c8102e;--accent-soft:#fdecef;--lav:#f4bcc5}}
@@ -622,7 +622,7 @@ tr.month td{color:var(--accent);font-weight:600}
 <button class="btn" type="button" id="btnEquipe" hidden>Gérer l'équipe</button>
 <button class="btn" type="button" id="compteSortir">Se déconnecter</button></div>
 <header class="masthead">
-    <div class="brand"><span class="marque">Paris<small>Entertainment<br>Company</small></span>
+    <div class="brand"><img class="marque" src="logo-pec.png" alt="Paris Entertainment Company" width="170" height="82">
       <p class="eyebrow">Screening programmation · évaluation des risques</p>
       <h1 id="venueName">Accor Arena</h1>
       <p class="venue-meta" id="venueMeta"></p>
