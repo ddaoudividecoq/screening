@@ -846,7 +846,7 @@ tr.month td{color:var(--accent);font-weight:600}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=234a027a"></script>
 <script src="commun.js?v=c5fbc5ae"></script>
-<script src="reproches.js?v=886c4448"></script>
+<script src="reproches.js?v=886c4448"></script><script src="attente.js?v=a653a537"></script>
 <script src="equipe.js?v=1b4b5bec"></script>
 <script>
 (function(){
@@ -1041,8 +1041,8 @@ tr.month td{color:var(--accent);font-weight:600}
       + '<td class="signal">'+(hl?esc(hl.length>150?hl.slice(0,147)+"…":hl):'<span style="color:var(--ink-3)">—</span>')
         + (rsStats(r).length?'<div><span class="rspill">'+esc((function(a){return "Réseaux : "+a[0].n+" "+(a[0].u||"mentions").split(" ")[0]+" ("+a[0].k.replace(/^Talkwalker\s*/,"")+")";})(rsStats(r)))+'</span></div>':'')
         + (rc?'<div class="flag">'+esc(rc)+'</div>':'')
-        + (scrState(r).pend?'<div class="flag ok">Screening demandé</div>':(scrState(r).prev?'<div class="flag ok">Screening prévu le '+esc(fmtD(r.screeningPrevu))+'</div>':''))
-        + (scrState(r).rsPend?'<div class="flag ok">Analyse réseaux demandée</div>':'')+'</td>'
+        + (scrState(r).pend?'<div class="flag ok">Screening demandé. '+window.PEC_ATTENTE.span(r.demandeScreening,window.PEC_ATTENTE.rang(allRows,r.demandeScreening))+'</div>':(scrState(r).prev?'<div class="flag ok">Screening prévu le '+esc(fmtD(r.screeningPrevu))+'</div>':''))
+        + (scrState(r).rsPend?'<div class="flag ok">Analyse réseaux demandée. '+window.PEC_ATTENTE.span(r.demandeReseaux,window.PEC_ATTENTE.rang(allRows,r.demandeReseaux))+'</div>':'')+'</td>'
       + '<td class="mob">'+esc(r.mobilisation||"—")+'</td>'
       + '<td class="statut">'+esc(r.statut||"—")+'</td>'
       + '<td class="mob">'+esc(r.pilote||"—")+'</td>'
@@ -1135,12 +1135,12 @@ tr.month td{color:var(--accent);font-weight:600}
         : '<p style="color:var(--ink-3)">Aucune source enregistrée.</p>')+'</div>';
     var sp=scrState(r);
     h+='<div class="block"><h3>Screening automatique</h3>'
-      + (sp.pend?'<div class="flag" style="margin:0 0 9px">Screening demandé le '+esc(fmtDT(r.demandeScreening))+' : en attente</div>':'')
-      + (sp.prev?'<div class="flag" style="margin:0 0 9px">Screening programmé le '+esc(fmtD(r.screeningPrevu))+'</div>':'')
+      + (sp.pend?'<div class="flag" style="margin:0 0 9px">Screening demandé le '+esc(fmtDT(r.demandeScreening))+'. '+window.PEC_ATTENTE.span(r.demandeScreening,window.PEC_ATTENTE.rang(allRows,r.demandeScreening))+'</div>':'')
+      + (sp.prev?'<div class="flag" style="margin:0 0 9px">Screening programmé le '+esc(fmtD(r.screeningPrevu))+' : résultat attendu ce jour-là vers 8 h 10</div>':'')
       + '<div class="scr-row"><button class="btn primary" type="button" id="btnScreenNow" data-id="'+esc(r.id)+'"'+(sp.pend?' disabled':'')+'>Lancer le screening</button>'
       + '<span class="scr-plan"><input type="date" id="fPrevu" value="'+esc(r.screeningPrevu||"")+'" min="'+today()+'" aria-label="Date du screening à programmer">'
       + '<button class="btn" type="button" id="btnScreenPlan" data-id="'+esc(r.id)+'">Programmer</button></span></div>'
-      + (sp.rsPend?'<div class="flag" style="margin:10px 0 0">Analyse réseaux demandée le '+esc(fmtDT(r.demandeReseaux))+' : en attente</div>':'')
+      + (sp.rsPend?'<div class="flag" style="margin:10px 0 0">Analyse réseaux demandée le '+esc(fmtDT(r.demandeReseaux))+'. '+window.PEC_ATTENTE.span(r.demandeReseaux,window.PEC_ATTENTE.rang(allRows,r.demandeReseaux))+'</div>':'')
       + '<div class="scr-row" style="margin-top:9px"><button class="btn" type="button" id="btnRsNow" data-id="'+esc(r.id)+'"'+(sp.rsPend?' disabled':'')+'>Analyse réseaux (Talkwalker)</button>'
       + '<span class="scr-note" style="margin:0">Volumes, portée, pic et lecture qualitative, sans refaire la recherche presse.'+(r.reseauxTraiteLe?' Dernière analyse : '+esc(fmtDT(r.reseauxTraiteLe))+'.':'')+'</span></div>'
       + '<p class="scr-note">Les demandes (screening complet ou analyse réseaux) sont traitées toutes les 30 minutes entre 8 h et 20 h, quand l&#39;application Claude est ouverte sur le Mac de l&#39;équipe. Le résultat remplace le niveau, le signal et les sources.'
@@ -1556,7 +1556,7 @@ tr.month td{color:var(--accent);font-weight:600}
     var cur={}, old=DEM[id]||{};
     ["demandeScreening","demandeReseaux","screeningPrevu"].forEach(function(k){ if(old[k]) cur[k]=old[k]; });
     db.doc("demandes/"+id).set(Object.assign(cur, patch, {id:id, salle:VENUE, maj:new Date().toISOString()})).then(function(){
-      toast(patch.demandeScreening?"Screening demandé : résultat dans la demi-heure":(patch.demandeReseaux?"Analyse réseaux demandée : résultat dans la demi-heure":"Screening programmé le "+fmtD(patch.screeningPrevu)));
+      toast(patch.demandeScreening?"Screening demandé. "+window.PEC_ATTENTE.texte(patch.demandeScreening,window.PEC_ATTENTE.rang(allRows,patch.demandeScreening)):(patch.demandeReseaux?"Analyse réseaux demandée. "+window.PEC_ATTENTE.texte(patch.demandeReseaux,window.PEC_ATTENTE.rang(allRows,patch.demandeReseaux)):"Screening programmé le "+fmtD(patch.screeningPrevu)));
       setTimeout(function(){ if($("drawer").classList.contains("on")) openDrawer(id); },500);
     }).catch(function(e){ b.disabled=false; toast("Demande refusée : "+(e&&e.message?e.message:"droits insuffisants")); });
   });
@@ -1760,7 +1760,7 @@ tr.month td{color:var(--accent);font-weight:600}
     var f=DEM&&DEM._force, fdone=(etatMap().demandes&&etatMap().demandes.forceTraiteLe)||"";
     var fpend = !!(f&&f.forceMaj && f.forceMaj>fdone);
     h+='<span class="sp"></span><button class="btn" type="button" id="btnForce"'+(fpend?' disabled':'')+'>'+(fpend?'Mise à jour demandée…':'Forcer la mise à jour')+'</button>';
-    if(fpend) h+='<span class="syncnote">Mise à jour demandée le '+esc(fmtDT(f.forceMaj))+' : import de la programmation et screening du jour, pris en charge dans la demi-heure (l\'application Claude doit être ouverte sur le Mac de l\'équipe).</span>';
+    if(fpend) h+='<span class="syncnote">Mise à jour demandée le '+esc(fmtDT(f.forceMaj))+' : import de la programmation et screening du jour, démarrés au prochain passage (vers :06 ou :36, de 8 h à 20 h 36), puis plusieurs dizaines de minutes de traitement (l\'application Claude doit être ouverte sur le Mac de l\'équipe).</span>';
     else if(!any) h+='<span class="syncnote">En attente du premier relevé des tâches automatiques.</span>';
     box.innerHTML=h;
     var al=$("syncalert");
