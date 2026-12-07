@@ -65,11 +65,20 @@
     return e;
   }
   var retour = location.href.split("#")[0];
+  /* message d'erreur lisible : dit la vraie cause au lieu de toujours accuser le mot de passe */
+  function cause(err){
+    var c = String((err && err.code) || ""), m = String((err && err.message) || "");
+    if(c === "invalid_credentials" || /invalid login/i.test(m)) return "E-mail ou mot de passe incorrect.";
+    if(c === "email_not_confirmed" || /not confirmed/i.test(m)) return "Adresse pas encore confirmée : ouvrez le lien reçu par e-mail.";
+    if(/rate.?limit/i.test(c+m) || /security purposes/i.test(m) || (err && err.status === 429)) return "Trop de demandes d'e-mails ou d'essais : patientez une heure puis réessayez.";
+    if(/fetch|network|load failed/i.test(m)) return "Service injoignable : vérifiez la connexion internet, un bloqueur ou le réseau de l'entreprise.";
+    return "Connexion impossible : " + (m || c || "erreur inconnue");
+  }
 
   function porte(){
     var g = document.createElement("div"); g.className = "gate"; g.id = "gate";
     g.innerHTML = '<form class="gate-card" id="gateForm"><h1>Screening programmation</h1>'
-      + '<p>Accès réservé aux adresses ' + DOMAINE + '. C\'est le même compte que pour le suivi des newsletters.</p>'
+      + '<p>Accès réservé aux adresses ' + DOMAINE + '.</p>'
       + '<label for="gateEmail">Adresse e-mail</label><input id="gateEmail" type="email" autocomplete="username" required>'
       + '<label for="gatePass">Mot de passe</label><input id="gatePass" type="password" autocomplete="current-password">'
       + '<button class="btn primary" type="submit">Se connecter</button>'
@@ -81,19 +90,19 @@
       ev.preventDefault(); var e = adresse(); if(!e) return;
       msg("Connexion…");
       var r = await sb.auth.signInWithPassword({email:e, password:el("gatePass").value});
-      if(r.error) msg("E-mail ou mot de passe incorrect.", "err");
+      if(r.error) msg(cause(r.error), "err");
     });
     el("gateLink").addEventListener("click", async function(){
       var e = adresse(); if(!e) return;
       msg("Envoi du lien…");
       var r = await sb.auth.signInWithOtp({email:e, options:{emailRedirectTo:retour}});
-      msg(r.error ? "Envoi impossible : " + r.error.message : "Lien envoyé : ouvrez votre boîte mail.", r.error ? "err" : "ok");
+      msg(r.error ? cause(r.error) : "Lien envoyé : ouvrez votre boîte mail.", r.error ? "err" : "ok");
     });
     el("gateNew").addEventListener("click", async function(){
       var e = adresse(); if(!e) return;
       if(el("gatePass").value.length < 8){ msg("Choisissez un mot de passe d'au moins 8 caractères.", "err"); return; }
       var r = await sb.auth.signUp({email:e, password:el("gatePass").value, options:{emailRedirectTo:retour}});
-      if(r.error) msg("Création impossible : " + r.error.message, "err");
+      if(r.error) msg(cause(r.error), "err");
       else if(!r.data.session) msg("Compte créé : confirmez-le avec le lien reçu par e-mail.", "ok");
     });
   }
