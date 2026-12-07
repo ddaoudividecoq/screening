@@ -4,6 +4,8 @@
 (function(){
   "use strict";
   var CFG = window.PEC_CFG, DOMAINE = "@groupe-pec.com";
+  var ARRIVEE = location.hash + location.search;
+  var recuperation = /type=recovery/.test(ARRIVEE), lienPerime = /error_code=otp_expired|error=access_denied/.test(ARRIVEE);
   var sb = window.PEC_SB || window.supabase.createClient(CFG.url, CFG.key);   // PEC_SB : base simulée pour les essais
   var TABLES = {artistes:"scr_artistes", demandes:"scr_demandes", etat:"scr_etat"};
   var moi = {email:"", role:null};
@@ -84,8 +86,16 @@
       + '<button class="btn primary" type="submit">Se connecter</button>'
       + '<button class="btn" type="button" id="gateLink">Recevoir un lien de connexion par e-mail</button>'
       + '<button class="btn" type="button" id="gateNew">Première fois : créer mon compte</button>'
+      + '<button class="btn" type="button" id="gateReset">Mot de passe oublié</button>'
       + '<div class="gate-msg" id="gateMsg" role="status"></div></form>';
     document.body.appendChild(g);
+    el("gateReset").addEventListener("click", async function(){
+      var e = adresse(); if(!e) return;
+      msg("Envoi de l'e-mail…");
+      var r = await sb.auth.resetPasswordForEmail(e, {redirectTo:retour});
+      msg(r.error ? cause(r.error) : "E-mail envoyé : ouvrez le lien reçu pour choisir un nouveau mot de passe.", r.error ? "err" : "ok");
+    });
+    if(lienPerime) msg("Ce lien a expiré ou a déjà servi : demandez-en un nouveau.", "err");
     el("gateForm").addEventListener("submit", async function(ev){
       ev.preventDefault(); var e = adresse(); if(!e) return;
       msg("Connexion…");
@@ -107,9 +117,32 @@
     });
   }
 
+  /* arrivée par le lien « mot de passe oublié » : choisir le nouveau mot de passe avant d'entrer */
+  function nouveauMotDePasse(session){
+    if(el("gateNouveau")) return;
+    if(el("gate")) el("gate").remove();
+    var g = document.createElement("div"); g.className = "gate"; g.id = "gate";
+    g.innerHTML = '<form class="gate-card" id="gateNouveau"><h1>Nouveau mot de passe</h1>'
+      + '<p>8 caractères au moins. Il vaudra pour tous les outils du groupe qui utilisent ce compte.</p>'
+      + '<label for="gateP1">Nouveau mot de passe</label><input id="gateP1" type="password" autocomplete="new-password" minlength="8" required>'
+      + '<label for="gateP2">Le même, une seconde fois</label><input id="gateP2" type="password" autocomplete="new-password" minlength="8" required>'
+      + '<button class="btn primary" type="submit">Enregistrer</button>'
+      + '<div class="gate-msg" id="gateMsg" role="status"></div></form>';
+    document.body.appendChild(g);
+    el("gateNouveau").addEventListener("submit", async function(ev){
+      ev.preventDefault();
+      if(el("gateP1").value !== el("gateP2").value){ msg("Les deux saisies sont différentes.", "err"); return; }
+      msg("Enregistrement…");
+      var r = await sb.auth.updateUser({password:el("gateP1").value});
+      if(r.error){ msg(cause(r.error), "err"); return; }
+      recuperation = false; el("gate").remove(); entrer(session);
+    });
+  }
+
   var entre = false;
   async function entrer(session){
     if(entre) return;
+    if(recuperation && session){ nouveauMotDePasse(session); return; }
     var email = session && session.user && (session.user.email||"").toLowerCase();
     if(!email || !email.endsWith(DOMAINE)){ if(!el("gate")) porte(); return; }
     entre = true; moi.email = email;
@@ -129,6 +162,6 @@
 
   document.addEventListener("DOMContentLoaded", function(){
     sb.auth.getSession().then(function(r){ entrer(r.data.session); });
-    sb.auth.onAuthStateChange(function(_e, s){ if(s) setTimeout(function(){ entrer(s); }, 0); });
+    sb.auth.onAuthStateChange(function(e, s){ if(e === "PASSWORD_RECOVERY") recuperation = true; if(s) setTimeout(function(){ entrer(s); }, 0); });
   });
 })();
