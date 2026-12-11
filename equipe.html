@@ -846,7 +846,7 @@ tr.month td{color:var(--accent);font-weight:600}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=234a027a"></script>
 <script src="commun.js?v=4930e815"></script>
-<script src="reproches.js?v=886c4448"></script><script src="attente.js?v=a653a537"></script>
+<script src="reproches.js?v=886c4448"></script><script src="attente.js?v=70e79872"></script>
 <script src="equipe.js?v=1b4b5bec"></script>
 <script>
 (function(){
@@ -1143,7 +1143,7 @@ tr.month td{color:var(--accent);font-weight:600}
       + (sp.rsPend?'<div class="flag" style="margin:10px 0 0">Analyse réseaux demandée le '+esc(fmtDT(r.demandeReseaux))+'. '+window.PEC_ATTENTE.span(r.demandeReseaux,window.PEC_ATTENTE.rang(allRows,r.demandeReseaux))+'</div>':'')
       + '<div class="scr-row" style="margin-top:9px"><button class="btn" type="button" id="btnRsNow" data-id="'+esc(r.id)+'"'+(sp.rsPend?' disabled':'')+'>Analyse réseaux (Talkwalker)</button>'
       + '<span class="scr-note" style="margin:0">Volumes, portée, pic et lecture qualitative, sans refaire la recherche presse.'+(r.reseauxTraiteLe?' Dernière analyse : '+esc(fmtDT(r.reseauxTraiteLe))+'.':'')+'</span></div>'
-      + '<p class="scr-note">Les demandes (screening complet ou analyse réseaux) sont traitées toutes les 30 minutes entre 8 h et 20 h, quand l&#39;application Claude est ouverte sur le Mac de l&#39;équipe. Le résultat remplace le niveau, le signal et les sources.'
+      + '<p class="scr-note">Les demandes (screening complet ou analyse réseaux) sont traitées une fois par heure (vers h 06) entre 8 h et 20 h, par des tâches automatiques dans le cloud. Le résultat remplace le niveau, le signal et les sources.'
       + (r.screeningTraiteLe?' Dernier screening automatique : '+esc(fmtDT(r.screeningTraiteLe))+'.':'')+'</p></div>';
     h+='<div class="block"><h3>Relancer le screening — 6 recherches prêtes</h3><div class="prompt-list">'
       + AXES.map(function(ax){
@@ -1541,7 +1541,7 @@ tr.month td{color:var(--accent);font-weight:600}
     if(!db){ toast("Connexion aux données indisponible : rechargez la page"); return; }
     b.disabled=true;
     db.doc("demandes/_force").set({id:"_force",forceMaj:new Date().toISOString(),maj:new Date().toISOString()}).then(function(){
-      toast("Mise à jour demandée : prise en charge dans la demi-heure");
+      toast("Mise à jour demandée : prise en charge dans l'heure");
     }).catch(function(e){ b.disabled=false; toast("Demande refusée : "+(e&&e.message?e.message:"droits insuffisants")); });
   });
   on("form","submit",function(e){e.preventDefault();save();});
@@ -1603,7 +1603,7 @@ tr.month td{color:var(--accent);font-weight:600}
       html:'<p>Dans la fiche, trois boutons permettent de relancer des recherches quand vous en avez besoin :</p>'
         + '<div class="gfig"><button class="btn primary" type="button" tabindex="-1">Lancer le screening</button><button class="btn" type="button" tabindex="-1">Programmer</button><button class="btn" type="button" tabindex="-1">Analyse réseaux (Talkwalker)</button></div>'
         + '<ul><li><strong>Lancer le screening</strong> : recherche complète (presse et réseaux).</li><li><strong>Programmer</strong> : choisir une date où il sera fait.</li><li><strong>Analyse réseaux</strong> : seulement les réseaux sociaux.</li></ul>'
-        + '<p>Le résultat arrive en <strong>30 minutes environ</strong>, à condition que l\'ordinateur de l\'équipe ait l\'application Claude ouverte. Un badge « demandé » s\'affiche en attendant.</p>'
+        + '<p>Le résultat arrive <strong>dans l\'heure environ</strong> (passage automatique vers h 06, de 8 h à 20 h). Un badge « demandé » s\'affiche en attendant.</p>'
         + '<p>Les éditeurs peuvent aussi <strong>ajouter un événement</strong> à la main avec le bouton « + Ajouter un événement ».</p>' },
     { t:"Exportez en PDF",
       html:'<p>Le bouton <strong>Exporter en PDF</strong>, au-dessus du tableau, ouvre la liste des fiches : cochez celles à inclure.</p>'
@@ -1611,7 +1611,7 @@ tr.month td{color:var(--accent);font-weight:600}
     { t:"Vérifiez que tout tourne",
       html:'<p>Le bandeau <strong>Synchronisation</strong> montre l\'heure du dernier passage de chaque automatisme.</p>'
         + '<div class="gfig"><span class="schip ok"><b>✓</b>Programmation · 08:10</span><span class="schip late"><b>⚠</b>Screening quotidien · hier 08:45</span><span class="schip fail"><b>✕</b>Demandes · échec</span><span class="cap">✓ tout va bien · ⚠ en retard · ✕ échec. Le symbole et le mot comptent autant que la couleur.</span></div>'
-        + '<p>Orange ou rouge : un passage a pris du retard ou a échoué, le plus souvent parce que l\'ordinateur était éteint ou hors réseau. Le bouton <strong>Forcer la mise à jour</strong> relance l\'ensemble dès que l\'application Claude est ouverte.</p>' }
+        + '<p>Orange ou rouge : un passage a pris du retard ou a échoué, Le bouton <strong>Forcer la mise à jour</strong> relance l\'import et le screening du jour au prochain passage automatique.</p>' }
   ];
 
   var FAQ = [
@@ -1619,10 +1619,10 @@ tr.month td{color:var(--accent);font-weight:600}
     ["RAS veut-il dire « sans danger » ?","Non. Cela veut dire que rien de significatif n\'a été trouvé dans la presse et les réseaux consultés. La fiche indique la qualité de la couverture (faible, moyenne, bonne) : un artiste peu couvert par la presse peut cacher un sujet que l\'outil n\'a pas vu."],
     ["Un signal est-il un fait établi ?","Non. C\'est une piste à vérifier, jamais un jugement sur l\'artiste. Un niveau ne monte que s\'il existe une source datée et de qualité (un média, une décision de justice, un communiqué)."],
     ["Les réseaux sociaux sont-ils lus ?","En partie. Pour X, l\'outil compte les publications et lit un résumé, mais pas chaque message. Pour Instagram, TikTok et Facebook, il ne compte que des volumes. Pour un cas grave, une lecture humaine reste nécessaire."],
-    ["Pourquoi un screening demandé met-il jusqu\'à 30 minutes ?","Les recherches sont faites par un ordinateur de l\'équipe, toutes les 30 minutes, de 8 h à 20 h. L\'application Claude doit y être ouverte. En dehors de ces heures, la demande est traitée le lendemain matin."],
+    ["Pourquoi un screening demandé met-il jusqu\'à une heure ?","Les recherches sont faites par des tâches automatiques dans le cloud, une fois par heure (vers h 06), de 8 h à 20 h, sans ordinateur allumé. En dehors de ces heures, la demande est traitée le lendemain matin."],
     ["Qui peut modifier ou supprimer une fiche ?","Seuls les éditeurs. Tout le monde peut consulter, exporter en PDF et demander un screening."],
     ["Que signifie « Retour d\'expérience » ?","Dans les 3 jours qui suivent un événement, l\'outil cherche s\'il s\'est passé quelque chose (incident, mobilisation, polémique) et le note dans la fiche."],
-    ["Que faire si le bandeau Synchronisation est orange ou rouge ?","D\'abord, cliquer sur « Forcer la mise à jour ». Si rien ne change au bout d\'une heure en journée, vérifier que l\'ordinateur de l\'équipe est allumé, connecté, avec l\'application Claude ouverte."],
+    ["Que faire si le bandeau Synchronisation est orange ou rouge ?","D\'abord, cliquer sur « Forcer la mise à jour ». Si rien ne change au bout de deux heures en journée, prévenir le gestionnaire de l\'outil (les tâches tournent sur claude.ai, voir la note de passation)."],
     ["Comment ajouter un événement qui n\'est pas dans la programmation ?","Les éditeurs utilisent « + Ajouter un événement ». La case « Lancer le screening après l\'enregistrement » est cochée par défaut."]
   ];
 
@@ -1739,7 +1739,7 @@ tr.month td{color:var(--accent);font-weight:600}
     var a=ageMin(e.fin);
     if(e.statut==="echec") return {s:"fail",a:a,e:e};
     var late;
-    if(key==="demandes"){ var m=parisMin(); late = a!==null && a>90 && m>=8*60+45 && m<=20*60+30; }
+    if(key==="demandes"){ var m=parisMin(); late = a!==null && a>150 && m>=8*60+45 && m<=20*60+30; }
     else late = a!==null && a>26*60;
     return {s:late?"late":"ok",a:a,e:e};
   }
@@ -1760,13 +1760,13 @@ tr.month td{color:var(--accent);font-weight:600}
     var f=DEM&&DEM._force, fdone=(etatMap().demandes&&etatMap().demandes.forceTraiteLe)||"";
     var fpend = !!(f&&f.forceMaj && f.forceMaj>fdone);
     h+='<span class="sp"></span><button class="btn" type="button" id="btnForce"'+(fpend?' disabled':'')+'>'+(fpend?'Mise à jour demandée…':'Forcer la mise à jour')+'</button>';
-    if(fpend) h+='<span class="syncnote">Mise à jour demandée le '+esc(fmtDT(f.forceMaj))+' : import de la programmation et screening du jour, démarrés au prochain passage (vers :06 ou :36, de 8 h à 20 h 36), puis plusieurs dizaines de minutes de traitement (l\'application Claude doit être ouverte sur le Mac de l\'équipe).</span>';
+    if(fpend) h+='<span class="syncnote">Mise à jour demandée le '+esc(fmtDT(f.forceMaj))+' : import de la programmation et screening du jour, démarrés au prochain passage (vers h 06, de 8 h à 20 h), puis plusieurs dizaines de minutes de traitement (tâches automatiques dans le cloud).</span>';
     else if(!any) h+='<span class="syncnote">En attente du premier relevé des tâches automatiques.</span>';
     box.innerHTML=h;
     var al=$("syncalert");
     if(alerts.length){
       al.hidden=false; al.className="syncalert"+(fails?" fail":"");
-      al.innerHTML="<strong>"+(fails?"Un passage automatique a échoué.":"Les tâches automatiques ont du retard.")+"</strong> "+alerts.join(" ")+" Les tâches tournent sur un Mac : elles reprennent à sa reconnexion. « Forcer la mise à jour » les relance dès que l'application Claude est ouverte.";
+      al.innerHTML="<strong>"+(fails?"Un passage automatique a échoué.":"Les tâches automatiques ont du retard.")+"</strong> "+alerts.join(" ")+" Les tâches tournent dans le cloud (claude.ai) : si l'échec persiste, prévenir le gestionnaire de l'outil. « Forcer la mise à jour » relance l'import et le screening du jour au prochain passage.";
     } else { al.hidden=true; al.innerHTML=""; }
   }
   setInterval(function(){ try{ renderSync(); }catch(e){} },60000);
