@@ -1,0 +1,20 @@
+# En-têtes HTTP servis par Amplify Hosting.
+# HTML : toujours revalidé, pour que chaque déploiement charge les bons ?v=hash.
+# JS : appelés avec ?v=hash (changé à chaque modification), donc cache long sans risque.
+customHeaders:
+  - pattern: '/'
+    headers:
+      - key: Cache-Control
+        value: no-cache
+  - pattern: '**/*.html'
+    headers:
+      - key: Cache-Control
+        value: no-cache
+  - pattern: '**/*.js'
+    headers:
+      - key: Cache-Control
+        value: public, max-age=31536000, immutable
+  - pattern: '**/*.png'
+    headers:
+      - key: Cache-Control
+        value: public, max-age=86400

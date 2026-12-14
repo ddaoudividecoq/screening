@@ -1,0 +1,13 @@
+# Site statique : pas d'étape de build, la racine du repo est publiée telle quelle.
+# Les en-têtes HTTP (cache) sont dans customHttp.yml.
+version: 1
+frontend:
+  phases:
+    build:
+      commands: []
+  artifacts:
+    baseDirectory: /
+    files:
+      - '**/*'
+  cache:
+    paths: []
