@@ -143,11 +143,15 @@ tr.month td{color:var(--accent);font-weight:600}
 :root[data-salle="bataclan"]{--accent:#6a1fc2;--accent-soft:#f2ebfc;--lav:#d6c2f3}
 @media (prefers-color-scheme:dark){:root[data-salle="bataclan"]:not([data-theme="light"]){--accent:#c4a0ff;--accent-soft:#2d1b4d;--lav:#533585}}
 @media print{:root[data-salle="bataclan"]:not([data-theme="print"]){--accent:#6a1fc2;--accent-soft:#f2ebfc;--lav:#d6c2f3}}
+#gateCodeBloc:not([hidden]){display:flex;flex-direction:column;gap:10px}
+#gateCode{letter-spacing:.25em;font-size:20px;text-align:center}
+.gate{overflow-y:auto;place-items:start center}
+.gate-card{margin-block:auto}
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=234a027a"></script>
-<script src="commun.js?v=4930e815"></script>
+<script src="commun.js?v=e594c8c8"></script>
 </head>
 <body>
 <div class="wrap">
