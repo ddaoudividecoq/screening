@@ -614,6 +614,10 @@ tr.month td{color:var(--accent);font-weight:600}
 :root[data-salle="bataclan"]{--accent:#6a1fc2;--accent-soft:#f2ebfc;--lav:#d6c2f3}
 @media (prefers-color-scheme:dark){:root[data-salle="bataclan"]:not([data-theme="light"]){--accent:#c4a0ff;--accent-soft:#2d1b4d;--lav:#533585}}
 @media print{:root[data-salle="bataclan"]:not([data-theme="print"]){--accent:#6a1fc2;--accent-soft:#f2ebfc;--lav:#d6c2f3}}
+#gateCodeBloc:not([hidden]){display:flex;flex-direction:column;gap:10px}
+#gateCode{letter-spacing:.25em;font-size:20px;text-align:center}
+.gate{overflow-y:auto;place-items:start center}
+.gate-card{margin-block:auto}
 </style>
 <div class="shell">
 
@@ -845,7 +849,7 @@ tr.month td{color:var(--accent);font-weight:600}
 <p id="eqMsg" role="status" style="font-size:13px;min-height:1.4em"></p></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=234a027a"></script>
-<script src="commun.js?v=4930e815"></script>
+<script src="commun.js?v=e594c8c8"></script>
 <script src="reproches.js?v=886c4448"></script><script src="attente.js?v=70e79872"></script>
 <script src="equipe.js?v=1b4b5bec"></script>
 <script>

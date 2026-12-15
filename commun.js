@@ -71,7 +71,7 @@
   function cause(err){
     var c = String((err && err.code) || ""), m = String((err && err.message) || "");
     if(c === "invalid_credentials" || /invalid login/i.test(m)) return "E-mail ou mot de passe incorrect.";
-    if(c === "email_not_confirmed" || /not confirmed/i.test(m)) return "Adresse pas encore confirmée : ouvrez le lien reçu par e-mail.";
+    if(c === "email_not_confirmed" || /not confirmed/i.test(m)) return "Adresse pas encore confirmée : saisissez le code reçu par e-mail, ou demandez un nouveau code.";
     if(/rate.?limit/i.test(c+m) || /security purposes/i.test(m) || (err && err.status === 429)) return "Trop de demandes d'e-mails ou d'essais : patientez une heure puis réessayez.";
     if(/fetch|network|load failed/i.test(m)) return "Service injoignable : vérifiez la connexion internet, un bloqueur ou le réseau de l'entreprise.";
     return "Connexion impossible : " + (m || c || "erreur inconnue");
@@ -84,16 +84,34 @@
       + '<label for="gateEmail">Adresse e-mail</label><input id="gateEmail" type="email" autocomplete="username" required>'
       + '<label for="gatePass">Mot de passe</label><input id="gatePass" type="password" autocomplete="current-password">'
       + '<button class="btn primary" type="submit">Se connecter</button>'
-      + '<button class="btn" type="button" id="gateLink">Recevoir un lien de connexion par e-mail</button>'
+      + '<button class="btn" type="button" id="gateLink">Recevoir un code de connexion par e-mail</button>'
       + '<button class="btn" type="button" id="gateNew">Première fois : créer mon compte</button>'
       + '<button class="btn" type="button" id="gateReset">Mot de passe oublié</button>'
+      + '<div id="gateCodeBloc" hidden><label for="gateCode">Code reçu par e-mail</label>'
+      + '<input id="gateCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Chiffres du code">'
+      + '<button class="btn primary" type="button" id="gateCodeOk">Valider le code</button></div>'
       + '<div class="gate-msg" id="gateMsg" role="status"></div></form>';
     document.body.appendChild(g);
+    var typeCode = "email", adresseCode = "";
+    function attendreCode(e, type){
+      typeCode = type; adresseCode = e;
+      el("gateCodeBloc").hidden = false; el("gateCode").value = ""; el("gateCode").focus();
+    }
+    el("gateCodeOk").addEventListener("click", async function(){
+      var c = el("gateCode").value.replace(/\D/g, "");
+      if(c.length < 6){ msg("Saisissez le code reçu par e-mail (6 chiffres ou plus).", "err"); return; }
+      msg("Vérification du code…");
+      if(typeCode === "recovery") recuperation = true;
+      var r = await sb.auth.verifyOtp({email:adresseCode, token:c, type:typeCode});
+      if(r.error && typeCode === "email") r = await sb.auth.verifyOtp({email:adresseCode, token:c, type:"signup"});
+      if(r.error){ recuperation = false; msg(/expired|invalid/i.test(String(r.error.message||"")+String(r.error.code||"")) ? "Code incorrect ou expiré : demandez-en un nouveau." : cause(r.error), "err"); }
+    });
     el("gateReset").addEventListener("click", async function(){
       var e = adresse(); if(!e) return;
       msg("Envoi de l'e-mail…");
       var r = await sb.auth.resetPasswordForEmail(e, {redirectTo:retour});
-      msg(r.error ? cause(r.error) : "E-mail envoyé : ouvrez le lien reçu pour choisir un nouveau mot de passe.", r.error ? "err" : "ok");
+      if(!r.error) attendreCode(e, "recovery");
+      msg(r.error ? cause(r.error) : "E-mail envoyé : saisissez le code reçu (ou ouvrez le lien s'il y en a un) pour choisir un nouveau mot de passe.", r.error ? "err" : "ok");
     });
     if(lienPerime) msg("Ce lien a expiré ou a déjà servi : demandez-en un nouveau.", "err");
     el("gateForm").addEventListener("submit", async function(ev){
@@ -104,16 +122,17 @@
     });
     el("gateLink").addEventListener("click", async function(){
       var e = adresse(); if(!e) return;
-      msg("Envoi du lien…");
+      msg("Envoi du code…");
       var r = await sb.auth.signInWithOtp({email:e, options:{emailRedirectTo:retour}});
-      msg(r.error ? cause(r.error) : "Lien envoyé : ouvrez votre boîte mail.", r.error ? "err" : "ok");
+      if(!r.error) attendreCode(e, "email");
+      msg(r.error ? cause(r.error) : "E-mail envoyé : saisissez le code reçu (ou ouvrez le lien s'il y en a un).", r.error ? "err" : "ok");
     });
     el("gateNew").addEventListener("click", async function(){
       var e = adresse(); if(!e) return;
       if(el("gatePass").value.length < 8){ msg("Choisissez un mot de passe d'au moins 8 caractères.", "err"); return; }
       var r = await sb.auth.signUp({email:e, password:el("gatePass").value, options:{emailRedirectTo:retour}});
       if(r.error) msg(cause(r.error), "err");
-      else if(!r.data.session) msg("Compte créé : confirmez-le avec le lien reçu par e-mail.", "ok");
+      else if(!r.data.session){ attendreCode(e, "signup"); msg("Compte créé : saisissez le code reçu par e-mail (ou ouvrez le lien) pour le confirmer.", "ok"); }
     });
   }
 
