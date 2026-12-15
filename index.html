@@ -231,27 +231,15 @@ tr.month td{color:var(--accent);font-weight:600}
     if(!l.length) return "";
     function cherche(re){ return l.filter(function(y){return re.test(y.k);})[0]; }
     var tot=cherche(/^Talkwalker/i), pic=cherche(/^Pic/i), port=cherche(/^Port/i), risque=cherche(/risque/i);
-    var par=l.filter(function(y){return RESEAU.test(y.k) && /^\d+$/.test(y.n);}).sort(function(a,b){return b.n-a.n;});
-    var fen=tot && (tot.k.match(/(\d+)\s*j/)||[])[1];
-    var h='<h3>Sur les réseaux</h3><div class="rs2">';
-    if(tot) h+='<p class="rs-tot"><b>'+esc(nombre(tot.n))+'</b> '+esc(tot.u.replace(/\s*\(.*$/,""))+(fen?' en '+fen+' jours':'')+(pic?' · pic de '+esc(nombre(pic.n))+' '+esc(pic.u.replace(/^mentions?\s*/,"").replace(/^le\s/,"le "))+'':'')+'</p>';
-    if(par.length && tot && /^\d+$/.test(tot.n)){
-      var somme=par.reduce(function(a,y){return a+ +y.n;},0);
-      if(+tot.n>somme*1.05 && !par.some(function(y){return /^Autres/i.test(y.k);})) par.push({k:"Autres",n:String(+tot.n-somme),u:"mentions"});
-    }
-    if(par.length===1) h=h.replace(/<\/p>$/,' · surtout '+esc(par[0].k)+'</p>');
-    else if(par.length){
-      var max=Math.max.apply(null,par.map(function(y){return +y.n;}))||1;
-      h+='<ul class="rs-par">'+par.slice(0,6).map(function(y){
-        return '<li><span class="rs-k">'+esc(y.k)+'</span><span class="rs-b"><i style="width:'+Math.max(3,Math.round(100*y.n/max))+'%"></i></span><span class="rs-n">'+esc(nombre(y.n))+'</span></li>';
-      }).join("")+'</ul>';
-    }
-    var plus=[];
-    if(risque && +risque.n>0) plus.push(esc(nombre(risque.n))+' avec mots sensibles');
-    if(port) plus.push('portée potentielle '+esc(nombre(port.n)));
-    if(plus.length) h+='<p class="rs-plus">'+plus.join(' · ')+'</p>';
+    var par=l.filter(function(y){return RESEAU.test(y.k) && /^\d+$/.test(y.n);}).sort(function(a,b){return b.n-a.n;}).slice(0,4);
+    var choix=[tot||l[0], pic, risque, port].concat(par).filter(Boolean);
+    choix=choix.filter(function(x,i){return choix.indexOf(x)===i;});
     var quand=r.reseauxTraiteLe ? String(r.reseauxTraiteLe).slice(0,10) : r.dateScreening;
-    return h+'<p class="rsnote">Relevé du '+fmt(quand,{day:"numeric",month:"long"})+' · plus de détails sur demande auprès de l\'équipe.</p></div>';
+    return '<h3>Sur les réseaux (Talkwalker)</h3><div class="rsx">'+choix.map(function(x){
+        var k=x.k.replace(/^Talkwalker\s*/,"Publications, ");
+        if(par.indexOf(x)>=0) k="Sur "+k;
+        return '<div><span class="k">'+esc(k)+'</span><b>'+esc(nombre(x.n))+'</b><span class="u">'+esc(x.u)+'</span></div>';
+      }).join("")+'</div><p class="rsnote">Relevé du '+fmt(quand,{day:"numeric",month:"long",year:"numeric"})+' · plus de détails sur demande auprès de l\'équipe.</p>';
   }
   function corps(r){
     var pts=puces(r);
