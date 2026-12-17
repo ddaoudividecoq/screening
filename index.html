@@ -286,7 +286,7 @@ tr.month td{color:var(--accent);font-weight:600}
     h+=reseaux(r);
     if(src.length) h+='<details class="plus src"><summary>Sources ('+src.length+')</summary>'+src.map(function(u){return '<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(u)+'</a>';}).join("")+'</details>';
     if(!h) h='<p>'+esc(motif(r))+'.</p>';
-    return h+encart(r);
+    return h;
   }
   function pied(r){ return r.niveau==="a_screener" ? "" : "Dernier screening : "+fmt(r.dateScreening,{day:"numeric",month:"long",year:"numeric"}); }
   function nomSalle(){ return SALLES.filter(function(s){return s[0]===salle;})[0]; }
