@@ -540,11 +540,21 @@ tr.month:first-child td{border-top:0}
   --shadow:none;
 }
 @media (prefers-color-scheme:dark){
+  /* mode sombre (revu le 17/12) : fond moins noir, cartes nettement détachées, textes secondaires plus clairs (contraste AA+) */
   :root:not([data-theme="light"]){
-    --accent:#a9a9ff;--accent-soft:#1f1f4d;--on-accent:#0c0d0e;--lav:#3c3c78;
-    --ink:#f4f4fb;--ink-2:#c8c8da;--ink-3:#9494ad;
-    --bg:#0c0d12;--card:#14151d;--line:#2a2b45;--line-2:#222338;--surface-2:#191a24;--hover:#1c1d2b;--sep:#10111a;
+    color-scheme:dark;
+    --accent:#b4b4ff;--accent-soft:#2a2a63;--on-accent:#0c0d12;--lav:#5a5aa8;
+    --ink:#f6f6fc;--ink-2:#dcdcec;--ink-3:#b8b8d0;
+    --bg:#13141c;--card:#1d1f2c;--line:#40425f;--line-2:#33354d;--surface-2:#252839;--hover:#262940;--sep:#181a25;
+    --a:#ff9b90;--v:#ffbb66;--c:#eed25a;
   }
+  :root:not([data-theme="light"]) body{font-size:15px;line-height:1.55}
+  :root:not([data-theme="light"]) details.ev{border-color:var(--line);box-shadow:0 1px 0 rgba(255,255,255,.04)}
+  :root:not([data-theme="light"]) .rsx div{background:var(--surface-2);border-color:var(--line)}
+  :root:not([data-theme="light"]) .rsx .k,:root:not([data-theme="light"]) .rsx .u{color:var(--ink-2)}
+  :root:not([data-theme="light"]) .wrap nav button{border-color:var(--lav);color:var(--ink)}
+  :root:not([data-theme="light"]) .rep li{background:var(--surface-2)}
+  :root:not([data-theme="light"]) input,:root:not([data-theme="light"]) textarea,:root:not([data-theme="light"]) select{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
 }
 body{font-family:Switzer,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg)}
 button,input,select,textarea{font-family:inherit}
@@ -623,6 +633,7 @@ tr.month td{color:var(--accent);font-weight:600}
 
   <div class="compte" id="compte" hidden><span id="compteNom"></span>
 <a class="btn" href="index.html">Page de consultation</a>
+<button class="btn" type="button" id="btnInvites" hidden>Inviter une personne extérieure</button>
 <button class="btn" type="button" id="btnEquipe" hidden>Gérer l'équipe</button>
 <button class="btn" type="button" id="compteSortir">Se déconnecter</button></div>
 <header class="masthead">
@@ -847,11 +858,17 @@ tr.month td{color:var(--accent);font-weight:600}
 <ul class="eqlist" id="eqList"></ul>
 <form id="eqForm" style="display:flex;gap:8px;flex-wrap:wrap"><input type="email" id="eqEmail" placeholder="prenom.nom@groupe-pec.com" required style="flex:1 1 220px"><button class="btn primary" type="submit">Ajouter comme éditeur</button></form>
 <p id="eqMsg" role="status" style="font-size:13px;min-height:1.4em"></p></div></div></div>
+<div class="modal" id="invModal" role="dialog" aria-modal="true" aria-labelledby="invTitle" style="z-index:60;background:rgba(0,0,0,.45)">
+<div class="modal-card"><div class="modal-head"><h2 id="invTitle">Personnes invitées (hors groupe)</h2><button class="x" type="button" id="invClose" aria-label="Fermer">✕</button></div>
+<div style="padding:16px"><p style="margin:0 0 8px;font-size:13px">Ces personnes extérieures au groupe PEC peuvent consulter la page de consultation (toutes les fiches), sans rien modifier. Elles se connectent avec leur adresse, par un code envoyé par e-mail. Retirez l'accès dès qu'il n'est plus utile.</p>
+<ul class="eqlist" id="invList"></ul>
+<form id="invForm" style="display:flex;gap:8px;flex-wrap:wrap"><input type="email" id="invEmail" placeholder="adresse e-mail de la personne invitée" required style="flex:1 1 220px"><button class="btn primary" type="submit">Inviter</button></form>
+<p id="invMsg" role="status" style="font-size:13px;min-height:1.4em"></p></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=234a027a"></script>
-<script src="commun.js?v=e594c8c8"></script>
+<script src="commun.js?v=270402b8"></script>
 <script src="reproches.js?v=886c4448"></script><script src="attente.js?v=70e79872"></script>
-<script src="equipe.js?v=1b4b5bec"></script>
+<script src="equipe.js?v=f76a3519"></script>
 <script>
 (function(){
   "use strict";

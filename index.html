@@ -61,6 +61,12 @@ details.plus.src a{margin-top:2px}
 .rs-par li{display:grid;grid-template-columns:110px 1fr 46px;gap:8px;align-items:center;font-size:12.5px;color:var(--ink-2)}
 .rs-b{height:7px;border-radius:4px;background:var(--line);overflow:hidden}.rs-b i{display:block;height:100%;background:var(--accent);border-radius:4px}
 .rs-n{text-align:right;font-weight:650;color:var(--ink)}
+.dem-aide{margin:6px 0;font-size:12.5px;color:var(--ink-3)}
+.dem-liste{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}
+.dem-liste li{border-left:3px solid var(--lav);padding:2px 0 2px 10px;font-size:13px;color:var(--ink-2)}
+.dem-liste small{display:block;color:var(--ink-3);font-size:11.5px}
+details.demande textarea{width:100%;font:inherit;font-size:13.5px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.dem-bas{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.dem-msg{font-size:12.5px;color:var(--ink-3)}
 .rs-plus{margin:4px 0 0;font-size:12.5px;color:var(--ink-2)}
 .rep{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rep li{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--card);break-inside:avoid}
@@ -82,11 +88,21 @@ details.plus.src a{margin-top:2px}
   --shadow:none;
 }
 @media (prefers-color-scheme:dark){
+  /* mode sombre (revu le 17/12) : fond moins noir, cartes nettement détachées, textes secondaires plus clairs (contraste AA+) */
   :root:not([data-theme="light"]){
-    --accent:#a9a9ff;--accent-soft:#1f1f4d;--on-accent:#0c0d0e;--lav:#3c3c78;
-    --ink:#f4f4fb;--ink-2:#c8c8da;--ink-3:#9494ad;
-    --bg:#0c0d12;--card:#14151d;--line:#2a2b45;--line-2:#222338;--surface-2:#191a24;--hover:#1c1d2b;--sep:#10111a;
+    color-scheme:dark;
+    --accent:#b4b4ff;--accent-soft:#2a2a63;--on-accent:#0c0d12;--lav:#5a5aa8;
+    --ink:#f6f6fc;--ink-2:#dcdcec;--ink-3:#b8b8d0;
+    --bg:#13141c;--card:#1d1f2c;--line:#40425f;--line-2:#33354d;--surface-2:#252839;--hover:#262940;--sep:#181a25;
+    --a:#ff9b90;--v:#ffbb66;--c:#eed25a;
   }
+  :root:not([data-theme="light"]) body{font-size:15px;line-height:1.55}
+  :root:not([data-theme="light"]) details.ev{border-color:var(--line);box-shadow:0 1px 0 rgba(255,255,255,.04)}
+  :root:not([data-theme="light"]) .rsx div{background:var(--surface-2);border-color:var(--line)}
+  :root:not([data-theme="light"]) .rsx .k,:root:not([data-theme="light"]) .rsx .u{color:var(--ink-2)}
+  :root:not([data-theme="light"]) .wrap nav button{border-color:var(--lav);color:var(--ink)}
+  :root:not([data-theme="light"]) .rep li{background:var(--surface-2)}
+  :root:not([data-theme="light"]) input,:root:not([data-theme="light"]) textarea,:root:not([data-theme="light"]) select{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
 }
 body{font-family:Switzer,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg)}
 button,input,select,textarea{font-family:inherit}
@@ -164,7 +180,7 @@ tr.month td{color:var(--accent);font-weight:600}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=234a027a"></script>
-<script src="commun.js?v=e594c8c8"></script>
+<script src="commun.js?v=270402b8"></script>
 </head>
 <body>
 <div class="wrap">
@@ -190,7 +206,7 @@ tr.month td{color:var(--accent);font-weight:600}
   "use strict";
   var SALLES = [["accor-arena","Accor Arena","Accor-Arena"],["adidas-arena","adidas arena","adidas-arena"],["bataclan","Bataclan","Bataclan"]];
   var NIV = {anticipation:"▲ Anticipation",vigilance:"◆ Vigilance",connaitre:"● À connaître",ras:"○ RAS",a_screener:"◌ À screener"};
-  var salle = (location.hash||"").slice(1), rows = [], charge = false;
+  var salle = (location.hash||"").slice(1), rows = [], charge = false, cons = {}, moi = {};
   if(!SALLES.some(function(s){return s[0]===salle;})) salle = SALLES[0][0];
   function $(i){ return document.getElementById(i); }
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -241,6 +257,20 @@ tr.month td{color:var(--accent);font-weight:600}
         return '<div><span class="k">'+esc(k)+'</span><b>'+esc(nombre(x.n))+'</b><span class="u">'+esc(x.u)+'</span></div>';
       }).join("")+'</div><p class="rsnote">Relevé du '+fmt(quand,{day:"numeric",month:"long",year:"numeric"})+' · plus de détails sur demande auprès de l\'équipe.</p>';
   }
+  /* Demande spécifique : l'équipe indique où chercher plus en détail ; la tâche Claude la lit, la traite et la garde pour les prochains passages. */
+  function quand(iso){ var x=new Date(iso); return isNaN(x)?"":x.toLocaleDateString("fr-FR",{day:"numeric",month:"short"}); }
+  function encart(r){
+    if(moi.invite) return "";
+    var c=cons[r.id], l=(c&&Array.isArray(c.consignes))?c.consignes:[];
+    var h='<details class="plus demande" data-dem="'+esc(r.id)+'"><summary>Une précision à demander sur cet événement'+(l.length?' ('+l.length+')':'')+'</summary>'
+      +'<p class="dem-aide">Indiquez où chercher plus en détail : un sujet, un nom, un réseau, une période. Claude le traite à son prochain passage et le garde en mémoire pour cet événement.</p>';
+    if(l.length) h+='<ul class="dem-liste">'+l.slice(-5).map(function(e){
+      var fait=c.traiteLe && e.le && c.traiteLe>=e.le;
+      return '<li><span>'+esc(e.texte)+'</span><small>'+esc(quand(e.le))+' · '+(fait?'prise en compte':'en attente du prochain passage')+'</small></li>';
+    }).join("")+'</ul>';
+    return h+'<textarea data-cs="'+esc(r.id)+'" rows="3" maxlength="600" placeholder="Ex. : vérifier les prises de position de l\'artiste sur X depuis octobre"></textarea>'
+      +'<div class="dem-bas"><button type="button" class="btn primary" data-csb="'+esc(r.id)+'">Envoyer la demande</button><span class="dem-msg" role="status"></span></div></details>';
+  }
   function corps(r){
     var pts=puces(r);
     var src=(Array.isArray(r.sources)?r.sources:String(r.sources||"").split("\n")).map(function(u){return u.trim();}).filter(function(u){return /^https?:\/\//.test(u);});
@@ -254,7 +284,7 @@ tr.month td{color:var(--accent);font-weight:600}
     h+=reseaux(r);
     if(src.length) h+='<details class="plus src"><summary>Sources ('+src.length+')</summary>'+src.map(function(u){return '<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(u)+'</a>';}).join("")+'</details>';
     if(!h) h='<p>'+esc(motif(r))+'.</p>';
-    return h;
+    return h+encart(r);
   }
   function pied(r){ return r.niveau==="a_screener" ? "" : "Dernier screening : "+fmt(r.dateScreening,{day:"numeric",month:"long",year:"numeric"}); }
   function nomSalle(){ return SALLES.filter(function(s){return s[0]===salle;})[0]; }
@@ -262,7 +292,9 @@ tr.month td{color:var(--accent);font-weight:600}
     $("salles").innerHTML=SALLES.map(function(s){return '<button type="button" data-s="'+s[0]+'" aria-selected="'+(s[0]===salle)+'">'+s[1]+'</button>';}).join("");
     $("titreSalle").textContent=nomSalle()[1];
     document.documentElement.dataset.salle=salle;
-    var ouverts={}; Array.prototype.forEach.call(document.querySelectorAll("details[open]"),function(e){ouverts[e.dataset.id]=1;});
+    var ouverts={}, ouvDem={}, saisie={}; Array.prototype.forEach.call(document.querySelectorAll("details.ev[open]"),function(e){ouverts[e.dataset.id]=1;});
+    Array.prototype.forEach.call(document.querySelectorAll("details.demande[open]"),function(e){ouvDem[e.dataset.dem]=1;});
+    Array.prototype.forEach.call(document.querySelectorAll("textarea[data-cs]"),function(t){ if(t.value) saisie[t.dataset.cs]=t.value; });
     var l=visibles(), h="", mois="";
     l.forEach(function(r){
       var m=r.dateEvent?fmt(r.dateEvent,{month:"long",year:"numeric"}):"Date à renseigner";
@@ -274,6 +306,8 @@ tr.month td{color:var(--accent);font-weight:600}
         +'<div class="corps">'+corps(r)+'<div class="pied"><span>'+pied(r)+'</span><button type="button" data-pdf="'+esc(r.id)+'">Télécharger le PDF</button></div></div></details>';
     });
     $("liste").innerHTML = h || '<p class="vide">'+(charge?"Aucun événement à afficher.":"Chargement…")+'</p>';
+    Object.keys(ouvDem).forEach(function(i){ var e=document.querySelector('details.demande[data-dem="'+i+'"]'); if(e) e.open=true; });
+    Object.keys(saisie).forEach(function(i){ var t=document.querySelector('textarea[data-cs="'+i+'"]'); if(t) t.value=saisie[i]; });
   }
   function slug(s){ return String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50); }
   /* PDF : vrai fichier téléchargé (générateur partagé avec le tableau de bord, pdf.js). */
@@ -298,18 +332,35 @@ tr.month td{color:var(--accent);font-weight:600}
       setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },800);
     }catch(e){ console.error(e); window.alert("Génération du PDF impossible. Rechargez la page puis réessayez.\n("+(e&&e.message||e)+")"); }
   }
+  async function envoyer(b){
+    var id=b.dataset.csb, t=document.querySelector('textarea[data-cs="'+id+'"]'), m=b.parentNode.querySelector(".dem-msg"), txt=t.value.trim();
+    if(txt.length<5){ m.textContent="Écrivez votre demande (quelques mots au moins)."; return; }
+    b.disabled=true; m.textContent="Envoi…";
+    try{
+      var db=await window.claude.use("db"), c=cons[id]||{}, l=(Array.isArray(c.consignes)?c.consignes:[]).concat([{texte:txt,par:moi.email||"",le:new Date().toISOString()}]);
+      var r=rows.filter(function(x){return x.id===id;})[0]||{};
+      await db.doc("consignes/"+id).set({consignes:l,demandeLe:l[l.length-1].le,traiteLe:c.traiteLe||"",artiste:r.artiste||"",salle:r.salle||""});
+      t.value=""; m.textContent="Demande enregistrée : Claude la traitera à son prochain passage.";
+    }catch(e){ console.error(e); m.textContent="Envoi impossible pour le moment. Réessayez plus tard ou prévenez l'équipe."; }
+    b.disabled=false;
+  }
   document.addEventListener("click",function(ev){
     var s=ev.target.closest("[data-s]"); if(s){ salle=s.dataset.s; location.hash=salle; dessiner(); return; }
+    var cb=ev.target.closest("[data-csb]");
+    if(cb){ envoyer(cb); return; }
     var p=ev.target.closest("[data-pdf]");
     if(p){ var r=rows.filter(function(x){return x.id===p.dataset.pdf;})[0]; if(r) telecharger([r],true,slug(r.artiste)); }
   });
   ["q","signales","passes"].forEach(function(i){ $(i).addEventListener("input",dessiner); });
   $("pdf").addEventListener("click",function(){ var l=visibles(); if(l.length) telecharger(l,false,"liste"); });
   window.addEventListener("hashchange",function(){ var h=location.hash.slice(1); if(SALLES.some(function(s){return s[0]===h;})){ salle=h; dessiner(); } });
-  window.PEC.pret.then(function(moi){ if(moi.role) $("lienEquipe").hidden=false; });
+  window.PEC.pret.then(function(m){ moi=m; if(m.role) $("lienEquipe").hidden=false; dessiner(); });
   window.claude.use("db").then(function(db){
     db.collection("artistes").onSnapshot(function(list){ rows=list; charge=true; dessiner(); },
       function(){ $("liste").innerHTML='<p class="vide">Lecture impossible. Rechargez la page.</p>'; });
+  });
+  window.claude.use("db").then(function(db){
+    db.collection("consignes").onSnapshot(function(list){ cons={}; list.forEach(function(c){cons[c.id]=c;}); dessiner(); },function(){});
   });
   dessiner();
 })();

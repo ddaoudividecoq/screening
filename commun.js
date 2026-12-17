@@ -7,7 +7,7 @@
   var ARRIVEE = location.hash + location.search;
   var recuperation = /type=recovery/.test(ARRIVEE), lienPerime = /error_code=otp_expired|error=access_denied/.test(ARRIVEE);
   var sb = window.PEC_SB || window.supabase.createClient(CFG.url, CFG.key);   // PEC_SB : base simulée pour les essais
-  var TABLES = {artistes:"scr_artistes", demandes:"scr_demandes", etat:"scr_etat"};
+  var TABLES = {artistes:"scr_artistes", demandes:"scr_demandes", etat:"scr_etat", consignes:"scr_consignes"};
   var moi = {email:"", role:null};
   var pret, resoudre; pret = new Promise(function(r){ resoudre = r; });
 
@@ -63,7 +63,7 @@
   function msg(t, cls){ var m = el("gateMsg"); m.textContent = t; m.className = "gate-msg " + (cls||""); }
   function adresse(){
     var e = el("gateEmail").value.trim().toLowerCase();
-    if(!e.endsWith(DOMAINE)){ msg("Saisissez votre adresse " + DOMAINE + ".", "err"); return null; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){ msg("Saisissez une adresse e-mail valide.", "err"); return null; }
     return e;
   }
   var retour = location.href.split("#")[0];
@@ -80,7 +80,7 @@
   function porte(){
     var g = document.createElement("div"); g.className = "gate"; g.id = "gate";
     g.innerHTML = '<form class="gate-card" id="gateForm"><h1>Screening programmation</h1>'
-      + '<p>Accès réservé aux adresses ' + DOMAINE + '.</p>'
+      + '<p>Accès réservé aux adresses ' + DOMAINE + ' et aux personnes invitées par l\'équipe.</p>'
       + '<label for="gateEmail">Adresse e-mail</label><input id="gateEmail" type="email" autocomplete="username" required>'
       + '<label for="gatePass">Mot de passe</label><input id="gatePass" type="password" autocomplete="current-password">'
       + '<button class="btn primary" type="submit">Se connecter</button>'
@@ -163,7 +163,19 @@
     if(entre) return;
     if(recuperation && session){ nouveauMotDePasse(session); return; }
     var email = session && session.user && (session.user.email||"").toLowerCase();
-    if(!email || !email.endsWith(DOMAINE)){ if(!el("gate")) porte(); return; }
+    if(!email){ if(!el("gate")) porte(); return; }
+    /* adresse extérieure au groupe : accès seulement si un éditeur l'a invitée (la base répond alors aux lectures) */
+    if(!email.endsWith(DOMAINE)){
+      var acces = false;
+      try{ var t = await sb.from("scr_artistes").select("id").limit(1); acces = !t.error && t.data && t.data.length > 0; }catch(e){}
+      if(!acces){
+        await sb.auth.signOut();
+        if(!el("gate")) porte();
+        msg("Cette adresse n'a pas accès. Demandez à un éditeur de l'équipe PEC de vous inviter, puis reconnectez-vous.", "err");
+        return;
+      }
+      moi.invite = true;
+    }
     entre = true; moi.email = email;
     try{
       var r = ok(await sb.from("scr_equipe").select("role").eq("email", email));
@@ -173,7 +185,7 @@
     var barre = el("compte");
     if(barre){
       barre.hidden = false;
-      el("compteNom").textContent = email + (moi.role ? " · " + (moi.role === "gestionnaire" ? "gestionnaire" : "éditeur") : " · consultation");
+      el("compteNom").textContent = email + (moi.role ? " · " + (moi.role === "gestionnaire" ? "gestionnaire" : "éditeur") : moi.invite ? " · invité (consultation)" : " · consultation");
       el("compteSortir").addEventListener("click", async function(){ await sb.auth.signOut(); location.reload(); });
     }
     resoudre(moi);
